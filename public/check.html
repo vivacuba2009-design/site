@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка политики обработки персональных данных | Синапс</title>
+<meta name="description" content="Девять проверяемых пунктов политики обработки персональных данных и бесплатный разбор: пришлите ссылку — скажем, что не описано. Без юридического заключения.">
+<meta property="og:title" content="Проверка политики обработки персональных данных | Синапс">
+<meta property="og:description" content="Девять пунктов, по которым видно, живая политика или шаблон. Разбор бесплатно.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://synaps.bond/check">
+<meta property="og:url" content="https://synaps.bond/check">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="icon" type="image/png" sizes="96x96" href="logo-96.png">
+<link rel="apple-touch-icon" href="logo-192.png">
+<meta property="og:image" content="https://synaps.bond/logo-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .check-list { display: grid; gap: 12px; margin-top: 24px; }
+  .check-item { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; background: var(--surface); border: 1px solid var(--hair); border-radius: var(--radius); }
+  .check-item input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+  .check-item label { cursor: pointer; }
+  .check-item small { display: block; color: var(--muted); margin-top: 4px; }
+  .check-result { margin-top: 24px; padding: 20px; background: var(--surface-2); border-left: 3px solid var(--accent); }
+  .check-result strong { font-size: 20px; }
+  .send-box { margin-top: 32px; display: grid; gap: 12px; max-width: 560px; }
+  .send-box input, .send-box textarea { width: 100%; padding: 12px 14px; border: 1px solid var(--hair-strong); border-radius: var(--radius); background: var(--surface); font: inherit; color: var(--ink); }
+  .send-box textarea { min-height: 90px; resize: vertical; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержанию</a>
+
+<div class="nav-shell">
+  <nav class="nav" aria-label="Основная навигация">
+    <a class="brand" href="/"><img class="brand-logo" src="logo.svg" alt="" width="26" height="26">Синапс</a>
+    <a class="link" href="/tours">Турбот</a>
+    <a class="link" href="/visas">Визбот</a>
+    <a class="link" href="/personal-data">ПД Кабинет</a>
+    <a class="link" href="/check" aria-current="page">Проверка</a>
+    <a class="link" href="/prices">Цены</a>
+    <a class="cta" href="https://t.me/Bazookie" rel="noopener">Написать в Telegram</a>
+  </nav>
+</div>
+
+<main id="main">
+  <header class="hero">
+    <div class="wrap">
+      <h1>Проверка политики: девять пунктов</h1>
+      <p class="sub">Отметьте, что есть в вашей политике. Сразу увидите, где пробелы. Дальше можно прислать ссылку — разберём по тексту и скажем, что поправить.</p>
+      <p class="proof">Проверяем по тексту политики, без анализа ваших процессов. Юридического заключения не даём: только «вот что видно и что стоит поправить».</p>
+    </div>
+  </header>
+
+  <section class="block" id="list">
+    <div class="wrap">
+      <h2 class="reveal">Что должно быть в политике</h2>
+      <form class="check-list" id="checkForm">
+        <div class="check-item"><input type="checkbox" id="p1"><label for="p1"><strong>Свои реквизиты.</strong> Наименование и УНП — ваши, а не «Название организации» и не чужие из шаблона.<small>Частая находка: политика скачана у другой компании вместе с её реквизитами.</small></label></div>
+        <div class="check-item"><input type="checkbox" id="p2"><label for="p2"><strong>Цели обработки.</strong> Написано, зачем собираете данные, а не «для улучшения качества услуг».<small>Цель должна быть конкретной: заявки, доставка, кадры, рассылка.</small></label></div>
+        <div class="check-item"><input type="checkbox" id="p3"><label for="p3"><strong>Перечень данных.</strong> Какие именно данные собираете по каждой цели.<small>«Любые данные, необходимые для работы» — это не перечень.</small></label></div>
+        <div class="check-item"><input type="checkbox" id="p4"><label for="p4"><strong>Основания.</strong> Со ссылкой на статью 6 Закона: согласие, договор, обязанность по закону.<small>Без оснований политика не объясняет, почему данные можно обрабатывать.</small></label></div>
+        <div class="check-item"><input type="checkbox" id="p5"><label for="p5"><strong>Сроки хранения.</strong> Сколько хранится каждый вид данных и что потом.<small>В 13 разобранных политиках сроков не было ни в одной.</small></label></div>
+        <div class="check-item"><input type="checkbox" id="p6"><label for="p6"><strong>Передача третьим лицам и за границу.</strong> Кому передаёте, включая мессенджеры, почтовые сервисы, хостинг, консульства.<small>Если про это ни слова, а данные уходят — первое замечание будет здесь.</small></label></div>
+        <div class="check-item"><input type="checkbox" id="p7"><label for="p7"><strong>Права и порядок обращения.</strong> Как человек узнаёт свои данные, исправляет, отзывает согласие, куда пишет.<small>Без адреса и срока ответа право есть только на бумаге.</small></label></div>
+        <div class="check-item"><input type="checkbox" id="p8"><label for="p8"><strong>Ссылка на белорусский закон.</strong> Закон № 99-З, а не российский 152-ФЗ.<small>Если упомянут «муниципальный орган» или «30 календарных дней» — документ не про Беларусь.</small></label></div>
+        <div class="check-item"><input type="checkbox" id="p9"><label for="p9"><strong>Приложения существуют.</strong> Если политика ссылается на форму согласия, положение или приказ — они есть на сайте.<small>Ссылка на приложение, которого нет, — типичное замечание.</small></label></div>
+      </form>
+
+      <div class="check-result" id="result" aria-live="polite">
+        <strong>Отмечено: 0 из 9</strong>
+        <p>Поставьте галочки — счётчик обновится. Ничего не отправляется: страница работает в браузере.</p>
+      </div>
+
+      <div class="send-box">
+        <h3 style="margin-bottom:4px">Прислать на разбор</h3>
+        <p style="margin:0;color:var(--muted)">Вставьте ссылку на политику — разберём и ответим. Можно добавить, чем занимаетесь, чтобы замечания были по делу.</p>
+        <input type="url" id="url" placeholder="https://ваш-сайт.by/politika" inputmode="url">
+        <input type="text" id="field" placeholder="Чем занимаетесь: визы, туры, опт, розница, услуги…">
+        <textarea id="note" placeholder="Необязательно: что уже делали, были ли проверки"></textarea>
+        <div class="actions">
+          <a class="btn" id="sendTg" href="https://t.me/Bazookie" rel="noopener">Отправить в Telegram</a>
+          <a class="btn ghost" id="sendMail" href="mailto:synaps.by@gmail.com">Отправить на почту</a>
+        </div>
+        <p class="proof">Ссылку и текст разбираем, исходник не храним. Если автоматическая проверка не сможет открыть страницу (PDF, защита), попросим прислать файл или текст.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap row">
+    <div>
+      <div>Андрей Захватошин · Синапс</div>
+      <div class="contacts">
+        <a href="tel:+375291178910">+375 29 117-89-10</a>
+        <a href="mailto:synaps.by@gmail.com">synaps.by@gmail.com</a>
+      </div>
+    </div>
+    <div>
+      <a href="/privacy">Политика обработки данных</a>
+      <a href="https://t.me/Bazookie" rel="noopener">Telegram</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var form = document.getElementById('checkForm');
+  if (!form) return;
+  var result = document.getElementById('result');
+  var boxes = form.querySelectorAll('input[type="checkbox"]');
+
+  function update() {
+    var n = 0;
+    boxes.forEach(function (b) { if (b.checked) n++; });
+    var text = 'Отмечено: ' + n + ' из ' + boxes.length + '.';
+    var tail;
+    if (n === boxes.length) tail = ' Хороший знак: формально всё на месте. Дальше важно, чтобы это совпадало с реальными процессами.';
+    else if (n >= 6) tail = ' Основа есть, но пробелы остались — именно по ним обычно задают вопросы.';
+    else tail = ' Похоже, документ не описывает обработку целиком. Начните с пунктов про цели, основания и сроки.';
+    result.innerHTML = '<strong>' + text + '</strong><p>' + tail +
+      (n < boxes.length ? ' Ниже можно прислать ссылку — разберём по тексту.' : '') + '</p>';
+  }
+  boxes.forEach(function (b) { b.addEventListener('change', update); });
+
+  function compose() {
+    var url = (document.getElementById('url').value || '').trim();
+    var field = (document.getElementById('field').value || '').trim();
+    var note = (document.getElementById('note').value || '').trim();
+    var msg = 'Проверка политики. Ссылка: ' + (url || '—') +
+      '. Деятельность: ' + (field || '—') +
+      (note ? '. Комментарий: ' + note : '');
+    var tg = document.getElementById('sendTg');
+    var mail = document.getElementById('sendMail');
+    tg.href = 'https://t.me/Bazookie';
+    mail.href = 'mailto:synaps.by@gmail.com?subject=' + encodeURIComponent('Проверка политики') +
+      '&body=' + encodeURIComponent(msg);
+  }
+  ['url', 'field', 'note'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('input', compose);
+  });
+})();
+</script>
+</body>
+</html>

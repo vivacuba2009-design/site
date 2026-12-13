@@ -1,4 +1,4 @@
-/* Synaps — палитра и типографика из synaps-landing (V9): тёплая бумага + глубокий ржавый.
+﻿/* Synaps — палитра и типографика из synaps-landing (V9): тёплая бумага + глубокий ржавый.
    Один радиус на всю страницу, тонкие линии вместо теней. */
 
 :root {
@@ -97,7 +97,7 @@ summary:focus-visible, .back-link:focus-visible {
 }
 
 /* ---------- hero ---------- */
-.hero { padding: var(--space-9) 0 var(--space-7); }
+.hero { padding: 40px 0 32px; }
 .hero h1 {
   max-width: 780px;
   font-family: var(--display);
@@ -127,7 +127,7 @@ summary:focus-visible, .back-link:focus-visible {
 .proof { margin-top: var(--space-5); font-size: var(--text-ui); line-height: 1.5; color: var(--muted); }
 
 @media (max-width: 760px) {
-  .hero { padding: 56px 0 40px; }
+  .hero { padding: 32px 0 24px; }
 }
 
 /* ---------- sections ---------- */
@@ -261,7 +261,7 @@ section[id] { scroll-margin-top: 84px; }
 .tours-note { margin: var(--space-5) 0 0; color: var(--muted); font-size: var(--text-caption); line-height: 1.45; }
 
 /* ---------- tagline ---------- */
-.tagline { padding: var(--space-9) 0; }
+.tagline { padding: 28px 0; }
 .tagline p {
   max-width: 760px; margin: 0;
   font-family: var(--display); font-weight: 400;
@@ -351,7 +351,8 @@ footer .contacts a[href^="tel:"] { white-space: nowrap; }
 .msg.notfound b { font-weight: 500; font-size: var(--text-ui); line-height: 1.35; }
 .msg.notfound span { color: var(--ink-2); font-size: var(--text-caption); line-height: 1.45; white-space: normal; }
 /* ---------- тизеры двух демо ---------- */
-.demo-teasers { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); margin-top: var(--space-7); }
+.demo-teasers { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-5); margin-top: var(--space-6); }
+@media (max-width: 1000px) { .demo-teasers { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 760px) { .demo-teasers { grid-template-columns: 1fr; } }
 .demo-teaser { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-6); }
 .demo-teaser .eyebrow { margin: 0; }

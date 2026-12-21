@@ -11,6 +11,12 @@ const RATE_GLOBAL_DAY = 600;  // всего запросов в сутки (за
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // Демо «ИИ-отдел продаж» живёт на отдельном поддомене rop.synaps.bond (воркер synaps-rop).
+    // Старый путь /sales на основном домене — 301 на поддомен, чтобы не плодить копии.
+    if (url.pathname === '/sales' || url.pathname.indexOf('/sales/') === 0) {
+      const tail = url.pathname.replace(/^\/sales\/?/, '');
+      return Response.redirect('https://rop.synaps.bond/' + tail + url.search, 301);
+    }
     if (url.pathname === '/api/chat') return handleChat(request, env, url);
     if (url.pathname.indexOf('/api/telegram') === 0) return handleTelegram(request, env, url);
     return env.ASSETS.fetch(request);

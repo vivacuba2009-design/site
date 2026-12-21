@@ -45,3 +45,19 @@ $token = "<токен>"
 $hash = (Get-FileHash -InputStream ([IO.MemoryStream]::new([Text.Encoding]::UTF8.GetBytes($token))) -Algorithm SHA256).Hash.ToLower().Substring(0,16)
 Invoke-RestMethod "https://api.telegram.org/bot$token/setWebhook" -Method Post -Body @{ url = "https://synaps.bond/api/telegram/$hash" }
 ```
+
+## Демо «ИИ-отдел продаж» — rop.synaps.bond
+
+Отдельный воркер **`synaps-rop`** (конфиг `wrangler.rop.jsonc`, скрипт `src/rop.js`) отдаёт только статику из папки `rop/`. Это копия прототипа из ветки «Синапс — демо-кабинет» (`public/sales`): обложка, кабинет, демо-данные «ДомСтрой». Свои шрифты (woff2) лежат в `rop/fonts/`, CDN не используется.
+
+- Поддомен `rop.synaps.bond` — кастомный домен воркера `synaps-rop` (Маршруты → Custom Domain), прописан в `routes` конфига.
+- Старый путь `https://synaps.bond/sales` и `/sales/...` воркер `site` отдаёт **301** на `https://rop.synaps.bond/...` (см. `src/index.js`). В `public/sales` файлов нет намеренно.
+- Главная `public/index.html` содержит карточку «ИИ-отдел продаж — демо» со ссылкой на поддомен.
+
+После правки прототипа в `rop/` пересобрать и задеплоить только этот воркер (из папки `site`, нужен `CLOUDFLARE_API_TOKEN`):
+
+```powershell
+npx wrangler deploy --config wrangler.rop.jsonc
+```
+
+Основной сайт по-прежнему деплоится коммитом+push в `main` (или `npx wrangler deploy` из `site`).

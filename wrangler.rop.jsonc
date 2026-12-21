@@ -1,0 +1,17 @@
+{
+  // Демо «ИИ-отдел продаж»: отдельный воркер и поддомен rop.synaps.bond.
+  // Ассеты — из ./rop (копия public/sales ветки «Синапс — демо-кабинет»).
+  // Деплой: npx wrangler deploy --config wrangler.rop.jsonc  (из папки site).
+  "name": "synaps-rop",
+  "main": "src/rop.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "assets": {
+    "directory": "./rop",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "rop.synaps.bond", "custom_domain": true }
+  ]
+}

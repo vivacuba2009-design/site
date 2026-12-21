@@ -6,20 +6,80 @@
 <title>Страница не найдена | Синапс</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="icon" type="image/png" sizes="96x96" href="logo-96.png">
+<link rel="apple-touch-icon" href="logo-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip" href="#main">Перейти к содержанию</a>
+<div class="nav-shell">
+  <nav class="nav" aria-label="Основная навигация">
+    <a class="brand" href="/"><img class="brand-logo" src="logo.svg" alt="" width="26" height="26">Синапс</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Открыть меню">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <details class="nav-drop">
+        <summary class="nav-trigger">Боты</summary>
+        <div class="nav-menu">
+          <a href="/tours"><b>Турбот</b><span>Заявки ночью и типовые вопросы</span></a>
+          <a href="/visas"><b>Визбот</b><span>Сроки, сборы и документы</span></a>
+        </div>
+      </details>
+      <details class="nav-drop">
+        <summary class="nav-trigger">Персональные данные</summary>
+        <div class="nav-menu">
+          <a href="/personal-data"><b>ПД Кабинет</b><span>Реестр, документы, сроки</span></a>
+          <a href="/check"><b>Проверка политики</b><span>Девять пунктов и разбор по ссылке</span></a>
+        </div>
+      </details>
+      <details class="nav-drop">
+        <summary class="nav-trigger">РОП</summary>
+        <div class="nav-menu">
+          <a href="https://rop.synaps.bond/"><b>ИИ-отдел продаж — демо</b><span>Разбор звонков, рейтинг, отчёт</span></a>
+        </div>
+      </details>
+      <a class="link" href="/prices">Цены</a>
+      <a class="link" href="/#faq">Вопросы</a>
+      <a class="cta" href="https://t.me/Bazookie" rel="noopener">Написать в Telegram</a>
+    </div>
+  </nav>
+</div>
 <main id="main">
   <section class="block" style="padding-top: 96px">
     <div class="wrap">
+      <p class="eyebrow">Ошибка 404</p>
       <h1 class="page-title">Такой страницы нет</h1>
-      <p class="lead">Возможно, ссылка устарела или в адресе опечатка. Вернитесь на главную: там демонстрация турбота и цены.</p>
-      <p style="margin-top: 24px"><a class="btn" href="/">На главную</a></p>
+      <p class="lead">Возможно, ссылка устарела или в адресе опечатка. На главной — три направления: боты для заявок, ПД Кабинет и ИИ-отдел продаж.</p>
+      <div class="actions-row" style="margin-top: 24px">
+        <a class="btn" href="/">На главную</a>
+        <a class="btn ghost" href="/tours">Демо турбота</a>
+        <a class="btn ghost" href="https://rop.synaps.bond/">ИИ-отдел продаж</a>
+      </div>
     </div>
   </section>
 </main>
+<footer>
+  <div class="wrap row">
+    <div>
+      <div>Андрей Захватошин · Синапс</div>
+      <div class="contacts">
+        <a href="tel:+375291178910">+375 29 117-89-10</a>
+        <a href="mailto:synaps.by@gmail.com">synaps.by@gmail.com</a>
+      </div>
+    </div>
+    <div class="footer-links">
+      <a href="/prices">Цены</a>
+      <a href="/#faq">Вопросы</a>
+      <a href="https://atlas.synaps.bond">Атлас Судьбы</a>
+      <a href="/privacy">Политика обработки данных</a>
+      <a href="https://t.me/Bazookie" rel="noopener">Telegram</a>
+    </div>
+  </div>
+</footer>
+<script src="nav.js" defer></script>
 </body>
 </html>

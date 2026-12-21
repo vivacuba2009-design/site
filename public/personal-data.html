@@ -24,15 +24,36 @@
 
 <div class="nav-shell">
   <nav class="nav" aria-label="Основная навигация">
-<a class="brand" href="/"><img class="brand-logo" src="logo.svg" alt="" width="26" height="26">Синапс</a>
-<a class="link" href="/tours">Турбот</a>
-<a class="link" href="/visas">Визбот</a>
-<a class="link" href="/personal-data">ПД Кабинет</a>
-<a class="link" href="/check">Проверка</a>
-<a class="link" href="/prices">Цены</a>
-<a class="link" href="#faq">Вопросы</a>
-<a class="cta" href="https://t.me/Bazookie" rel="noopener">Написать в Telegram</a>
-</nav>
+    <a class="brand" href="/"><img class="brand-logo" src="logo.svg" alt="" width="26" height="26">Синапс</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Открыть меню">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <details class="nav-drop">
+        <summary class="nav-trigger">Боты</summary>
+        <div class="nav-menu">
+          <a href="/tours"><b>Турбот</b><span>Заявки ночью и типовые вопросы</span></a>
+          <a href="/visas"><b>Визбот</b><span>Сроки, сборы и документы</span></a>
+        </div>
+      </details>
+      <details class="nav-drop is-current">
+        <summary class="nav-trigger">Персональные данные</summary>
+        <div class="nav-menu">
+          <a href="/personal-data" aria-current="page"><b>ПД Кабинет</b><span>Реестр, документы, сроки</span></a>
+          <a href="/check"><b>Проверка политики</b><span>Девять пунктов и разбор по ссылке</span></a>
+        </div>
+      </details>
+      <details class="nav-drop">
+        <summary class="nav-trigger">РОП</summary>
+        <div class="nav-menu">
+          <a href="https://rop.synaps.bond/"><b>ИИ-отдел продаж — демо</b><span>Разбор звонков, рейтинг, отчёт</span></a>
+        </div>
+      </details>
+      <a class="link" href="/prices">Цены</a>
+      <a class="link" href="/#faq">Вопросы</a>
+      <a class="cta" href="https://t.me/Bazookie" rel="noopener">Написать в Telegram</a>
+    </div>
+  </nav>
 </div>
 
 <main id="main">
@@ -239,7 +260,10 @@
         <a href="mailto:synaps.by@gmail.com">synaps.by@gmail.com</a>
       </div>
     </div>
-    <div>
+    <div class="footer-links">
+      <a href="/prices">Цены</a>
+      <a href="/#faq">Вопросы</a>
+      <a href="https://atlas.synaps.bond">Атлас Судьбы</a>
       <a href="/privacy">Политика обработки данных</a>
       <a href="https://t.me/Bazookie" rel="noopener">Telegram</a>
     </div>
@@ -248,5 +272,6 @@
 
 
 <script src="anim.js" defer></script>
+<script src="nav.js" defer></script>
 </body>
 </html>

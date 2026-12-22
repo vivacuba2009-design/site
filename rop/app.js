@@ -14,7 +14,7 @@
   };
   var RISK = { low: 'Низкий', mid: 'Средний', high: 'Высокий' };
   var STAGE_STATUS = { ok: 'отработан', weak: 'слабо', skip: 'пропущен' };
-  var MGR_ROLE = 'm4'; /* роль «Менеджер» = Денис Крук (демо) */
+  var MGR_ROLE = 'm4'; /* менеджер по умолчанию в роли «Менеджер» (демо) */
 
   /* ---------- состояние ---------- */
   var state = {
@@ -30,7 +30,9 @@
     estimate: { model: 'm2', foundation: 'f0', options: ['electric', 'plumbing', 'roof'], delivery: 'suburb', km: 18 },
     player: { id: null, pos: 0, playing: false },
     paymentFilter: 'all',
-    reminderDraftDeal: null
+    reminderDraftDeal: null,
+    managerId: 'm4',
+    managerProgress: {}
   };
   var playerTimer = null;
   var toastTimer = null;
@@ -66,6 +68,12 @@
   function dealsWord(n) { return plural(n, 'договор', 'договора', 'договоров'); }
   function callsWord(n) { return plural(n, 'звонок', 'звонка', 'звонков'); }
   function mgr(id) { for (var i = 0; i < D.managers.length; i++) if (D.managers[i].id === id) return D.managers[i]; return null; }
+  function currentManagerId() { return mgr(state.managerId) ? state.managerId : MGR_ROLE; }
+  function managerProgressFor(id) {
+    if (!state.managerProgress[id]) state.managerProgress[id] = { lessonsDone: [], trainer: { current: D.trainer.objections[0].id, answers: { price: null, think: null } }, checklist: {} };
+    return state.managerProgress[id];
+  }
+  function progress() { return state.role === 'manager' ? managerProgressFor(currentManagerId()) : state; }
   function callById(id) { for (var i = 0; i < D.calls.length; i++) if (D.calls[i].id === id) return D.calls[i]; return null; }
   function stageLabel(id) { for (var i = 0; i < D.stages.length; i++) if (D.stages[i].id === id) return D.stages[i].label; return id; }
   function scoreTier(score) { return score >= 80 ? 'ok' : score >= 65 ? 'mid' : 'low'; }
@@ -111,19 +119,20 @@
   function strongAnswers() {
     var count = 0;
     D.trainer.objections.forEach(function (o) {
-      var chosen = state.trainer.answers[o.id];
+      var chosen = progress().trainer.answers[o.id];
       if (chosen) { var opt = o.options.filter(function (x) { return x.id === chosen; })[0]; if (opt && opt.verdict === 'best') count += 1; }
     });
     return count;
   }
-  function checkedCount() { return Object.keys(state.checklist).filter(function (k) { return state.checklist[k]; }).length; }
+  function checkedCount() { var c = progress().checklist; return Object.keys(c).filter(function (k) { return c[k]; }).length; }
 
   /* ---------- сохранение (только localStorage браузера) ---------- */
   function save() {
     try {
       localStorage.setItem(LS_KEY, JSON.stringify({
         role: state.role, landingRole: state.landingRole, lessonsDone: state.lessonsDone,
-        checklist: state.checklist, trainer: state.trainer, estimate: state.estimate, ratingId: state.ratingId
+        checklist: state.checklist, trainer: state.trainer, estimate: state.estimate, ratingId: state.ratingId,
+        managerId: state.managerId, managerProgress: state.managerProgress
       }));
     } catch (e) { /* приватный режим — просто работаем без сохранения */ }
   }
@@ -134,6 +143,24 @@
       var s = JSON.parse(raw);
       if (s.role && ROLES[s.role]) state.role = s.role;
       if (s.landingRole && D.landing.roles[s.landingRole]) state.landingRole = s.landingRole;
+      if (s.managerId && mgr(s.managerId)) state.managerId = s.managerId;
+      if (s.managerProgress && typeof s.managerProgress === 'object') {
+        D.managers.forEach(function (m) {
+          var mp = s.managerProgress[m.id];
+          if (!mp || typeof mp !== 'object') return;
+          var clean = { lessonsDone: [], trainer: { current: D.trainer.objections[0].id, answers: { price: null, think: null } }, checklist: {} };
+          if (Array.isArray(mp.lessonsDone)) clean.lessonsDone = mp.lessonsDone.filter(function (id) { return D.lessons.some(function (l) { return l.id === id; }); });
+          if (mp.checklist && typeof mp.checklist === 'object') clean.checklist = mp.checklist;
+          if (mp.trainer && mp.trainer.answers) {
+            if (D.trainer.objections.some(function (o) { return o.id === mp.trainer.current; })) clean.trainer.current = mp.trainer.current;
+            D.trainer.objections.forEach(function (o) {
+              var a = mp.trainer.answers[o.id];
+              if (a && o.options.some(function (x) { return x.id === a; })) clean.trainer.answers[o.id] = a;
+            });
+          }
+          state.managerProgress[m.id] = clean;
+        });
+      }
       if (Array.isArray(s.lessonsDone)) state.lessonsDone = s.lessonsDone.filter(function (id) { return D.lessons.some(function (l) { return l.id === id; }); });
       if (s.checklist && typeof s.checklist === 'object') state.checklist = s.checklist;
       if (s.trainer && s.trainer.answers && D.trainer.objections.some(function (o) { return o.id === s.trainer.current; })) {
@@ -203,11 +230,11 @@
       }
       if (r.view === 'calls' && r.param) {
         var c = callById(r.param);
-        if (!c || (state.role === 'manager' && c.managerId !== MGR_ROLE)) { history.replaceState(null, '', '#/app/calls'); showApp('calls', null); return; }
+        if (!c || (state.role === 'manager' && c.managerId !== currentManagerId())) { history.replaceState(null, '', '#/app/calls'); showApp('calls', null); return; }
       }
       if (r.view === 'deals' && r.param) {
         var dd = dealById(r.param);
-        if (!dd || (state.role === 'manager' && dd.managerId !== MGR_ROLE)) { history.replaceState(null, '', '#/app/deals'); showApp('deals', null); return; }
+        if (!dd || (state.role === 'manager' && dd.managerId !== currentManagerId())) { history.replaceState(null, '', '#/app/deals'); showApp('deals', null); return; }
       }
       showApp(r.view, r.param);
     } else {
@@ -253,7 +280,7 @@
       });
     });
     html += '</nav>';
-    html += '<div class="side-role"><p class="side-role-name">Роль: ' + esc(ROLES[state.role]) + '</p><p class="side-role-note">' + esc(ROLE_NOTE[state.role]) + '</p></div>';
+    html += '<div class="side-role"><p class="side-role-name">Роль: ' + esc(ROLES[state.role]) + (state.role === 'manager' ? ' · ' + esc(mgr(currentManagerId()).name) : '') + '</p><p class="side-role-note">' + esc(ROLE_NOTE[state.role]) + '</p></div>';
     html += '<a class="side-back" href="#/cover">← На обложку</a>';
     sidebarEl.innerHTML = html;
   }
@@ -279,6 +306,17 @@
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    syncManagerUI();
+  }
+  function syncManagerUI() {
+    var wrap = document.getElementById('view-as');
+    var sel = document.getElementById('view-manager');
+    if (!wrap || !sel) return;
+    wrap.hidden = state.role !== 'manager';
+    if (state.role !== 'manager') return;
+    var cur = currentManagerId();
+    sel.innerHTML = D.managers.map(function (m) { return '<option value="' + m.id + '"' + (m.id === cur ? ' selected' : '') + '>' + esc(m.name) + '</option>'; }).join('');
+    sel.value = cur;
   }
   function applyLandingRole() {
     var role = D.landing.roles[state.landingRole] || D.landing.roles.owner;
@@ -297,7 +335,9 @@
   }
   function setRole(role) {
     if (!ROLES[role] || role === state.role) return;
-    state.role = role; state.paymentFilter = 'all'; state.reminderDraftDeal = null; save();
+    state.role = role; state.paymentFilter = 'all'; state.reminderDraftDeal = null;
+    if (role === 'manager') { state.filterManager = 'all'; state.filterScore = 'all'; }
+    save();
     syncRoleButtons();
     var r = parseRoute();
     if (r.kind !== 'app') return;
@@ -305,7 +345,11 @@
     var allowed = nav && nav.roles.indexOf(role) !== -1;
     if (allowed && r.view === 'calls' && r.param) {
       var c = callById(r.param);
-      if (!c || (role === 'manager' && c.managerId !== MGR_ROLE)) allowed = false;
+      if (!c || (role === 'manager' && c.managerId !== currentManagerId())) allowed = false;
+    }
+    if (allowed && r.view === 'deals' && r.param) {
+      var sd = dealById(r.param);
+      if (!sd || (role === 'manager' && sd.managerId !== currentManagerId())) allowed = false;
     }
     if (!allowed) {
       if (nav && nav.roles.indexOf(role) === -1) toast('Роль «' + ROLES[role] + '» не видит раздел «' + nav.label + '». Открыли дашборд.');
@@ -437,22 +481,25 @@
     return html;
   }
   function viewManagerDashboard(t) {
-    var m = mgr(MGR_ROLE);
-    var myCalls = D.calls.filter(function (c) { return c.managerId === MGR_ROLE; });
-    var myDeals = D.deals.filter(function (d) { return d.managerId === MGR_ROLE; });
+    var mid = currentManagerId();
+    var m = mgr(mid);
+    var myCalls = D.calls.filter(function (c) { return c.managerId === mid; });
+    var myDeals = D.deals.filter(function (d) { return d.managerId === mid; });
+    var rank = 1;
+    D.managers.forEach(function (x) { if (x.score > m.score) rank += 1; });
     var html = viewHead('Личный дашборд · ' + m.name, 'План на неделю выполнен на ' + pct(m.fact / m.plan) + '. Начните с квалификации',
-      'Вы видите только свои звонки и сделки. Балл, план обучения и следующий шаг — ниже. Роль «Менеджер» в демо — это Денис Крук.');
+      'Личный кабинет: ' + esc(m.name) + '. Вы видите только свои звонки, сделки и платежи. Балл, план обучения и следующий шаг — ниже. Сменить менеджера можно в шапке — «Кто смотрит».');
     var kpis = [
       { label: 'Личный план недели', value: money(m.plan), note: META.week },
       { label: 'Факт', value: money(m.fact), note: pct(m.fact / m.plan) + ' плана · ' + m.deals + ' ' + dealsWord(m.deals), accent: true },
-      { label: 'Звонков в разборе', value: String(m.calls), note: pct(m.calls / t.calls) + ' всех звонков команды' },
-      { label: 'Средний балл звонка', value: m.score + ' / 100', note: 'место в рейтинге: 4 из 4' },
-      { label: 'Конверсия в договор', value: pct(m.deals / m.calls), note: m.deals + ' ' + dealsWord(m.deals) + ' из ' + m.calls + ' ' + callsWord(m.calls) },
-      { label: 'Сильных ответов в тренажёре', value: strongAnswers() + ' из 2', note: 'обучение · прогресс в браузере' }
+      { label: 'Звонков за неделю', value: String(m.calls), note: pct(m.calls / t.calls) + ' всех звонков команды · ' + myCalls.length + ' разобрано в демо' },
+      { label: 'Средний балл звонка', value: m.score + ' / 100', note: 'место в рейтинге: ' + rank + ' из ' + D.managers.length },
+      { label: 'Конверсия в договор', value: pct(m.deals / m.calls), note: m.deals + ' ' + dealsWord(m.deals) + ' из ' + m.calls + ' звонков' },
+      { label: 'Сильных ответов в тренажёре', value: strongAnswers() + ' из ' + D.trainer.objections.length, note: 'обучение · прогресс в браузере' }
     ];
     html += '<div class="kpi-grid kpi-grid-3">' + kpis.map(kpiCard).join('') + '</div>';
     html += '<div class="dash-grid"><section class="panel"><div class="panel-head"><h2>Слабое место недели</h2><span class="panel-sub">по разбору звонков</span></div>' +
-      '<p class="weak-lead">' + esc(m.weak) + '</p><p class="panel-foot">Квалификация пропущена в ' + m.qualSkipped + ' из ' + m.calls + ' звонков. Урок «Пять этапов звонка» — обязательный, дальше парные звонки с Ириной.</p>' +
+      '<p class="weak-lead">' + esc(m.weak) + '</p><p class="panel-foot">Квалификация пропущена в ' + m.qualSkipped + ' из ' + m.calls + ' звонков. Урок «Пять этапов звонка» — обязательный, дальше отработка с наставником.</p>' +
       '<div class="mgr-actions"><a class="btn btn-sm" href="#/app/training">Открыть обучение</a><a class="btn ghost btn-sm" href="#/app/calls/' + myCalls[1].id + '">Послушать свой звонок</a></div></section>' +
       '<section class="panel"><div class="panel-head"><h2>Мой план обучения</h2><span class="panel-sub">составлен РОПом</span></div><ol class="action-list">' + m.training.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></section></div>';
     html += '<div class="dash-grid"><section class="panel"><div class="panel-head"><h2>Мои звонки</h2><span class="panel-sub">' + myCalls.length + ' ' + callsWord(myCalls.length) + ' за неделю</span></div><div class="call-list call-list-compact">' +
@@ -496,7 +543,7 @@
   }
   function paymentInfos() {
     var list = D.payments.deals.map(paymentInfo);
-    if (state.role === 'manager') list = list.filter(function (p) { return p.deal.managerId === MGR_ROLE; });
+    if (state.role === 'manager') list = list.filter(function (p) { return p.deal.managerId === currentManagerId(); });
     return list;
   }
   function paymentTotals(list) {
@@ -526,7 +573,7 @@
   function payStatusChip(status) { return '<span class="pay-status ' + status + '">' + payStatusLabel(status) + '</span>'; }
   function payKpisHtml(t, scopeLabel) {
     return '<div class="pay-kpis">' +
-      '<div class="pay-kpi"><p class="kpi-label">Получено</p><p class="pay-kpi-value">' + money(t.received) + '</p><p class="kpi-note">' + pct(t.paidPct) + ' от ' + money(t.contract) + (scopeLabel ? ' · ' + esc(scopeLabel) : '') + '</p></div>' +
+      '<div class="pay-kpi"><p class="kpi-label">Получено</p><p class="pay-kpi-value">' + money(t.received) + '</p><p class="kpi-note">' + (t.contract ? pct(t.paidPct) + ' от ' + money(t.contract) + (scopeLabel ? ' · ' + esc(scopeLabel) : '') : 'нет договоров в стадии «Оплата»') + '</p></div>' +
       '<div class="pay-kpi"><p class="kpi-label">Осталось</p><p class="pay-kpi-value">' + money(t.remain) + '</p><p class="kpi-note">' + t.unpaidCount + ' ' + plural(t.unpaidCount, 'платёж', 'платежа', 'платежей') + ' по графику</p></div>' +
       '<div class="pay-kpi pay-kpi-bad"><p class="kpi-label">Просрочено</p><p class="pay-kpi-value">' + money(t.overdueAmount) + '</p><p class="kpi-note">' + t.overdueCount + ' ' + plural(t.overdueCount, 'платёж', 'платежа', 'платежей') + ' · ' + t.overdueDeals + ' ' + plural(t.overdueDeals, 'договор', 'договора', 'договоров') + '</p></div>' +
       '<div class="pay-kpi"><p class="kpi-label">Ближайшие 30 дней</p><p class="pay-kpi-value">' + money(t.dueSoonAmount) + '</p><p class="kpi-note">' + t.dueSoonCount + ' ' + plural(t.dueSoonCount, 'платёж', 'платежа', 'платежей') + ' до ' + fmtDateRu(isoAddDays(D.payments.today, D.payments.aheadDays)) + '</p></div>' +
@@ -665,7 +712,7 @@
   }
   function remindersBlockHtml() {
     var R = D.payments.reminderSettings;
-    var journal = D.payments.journal.filter(function (j) { return state.role !== 'manager' || j.managerId === MGR_ROLE; });
+    var journal = D.payments.journal.filter(function (j) { return state.role !== 'manager' || j.managerId === currentManagerId(); });
     var html = '<section class="reminders-block" id="reminders">' +
       '<div class="section-head"><p class="eyebrow">Напоминания</p><h2>Шаблоны, настройки и журнал</h2>' +
       '<p class="section-lead">Telegram и e-mail: за 3 дня до платежа, в день платежа и при просрочке. Демо-режим: реальная отправка не подключена, кнопка «Напомнить» только показывает шаблон.</p></div>' +
@@ -678,7 +725,7 @@
       }).join('') + '</div>' +
       '<div class="panel remind-journal"><div class="panel-head"><h2>Журнал напоминаний</h2><span class="panel-sub">вымышленные демо-записи · ничего не отправлялось</span></div>';
     if (!journal.length) {
-      html += '<p class="panel-foot">У вас пока нет записей журнала: в демо роль «Менеджер» — Денис Крук, его платежей в примерах нет.</p>';
+      html += '<p class="panel-foot">' + (state.role === 'manager' ? 'Журнал пуст: ' + esc(mgr(currentManagerId()).name) + ' — платежей в примерах нет.' : 'Записей журнала пока нет.') + '</p>';
     } else {
       html += '<div class="pay-table-wrap"><table class="table pay-table remind-table" id="remind-journal"><thead><tr><th>Дата</th><th>Канал</th><th>Клиент</th><th>Шаблон</th><th>Статус</th></tr></thead><tbody>' +
         journal.map(function (j) {
@@ -705,10 +752,11 @@
     var filters = [['all', 'Все'], ['today', 'Сегодня'], ['week', '7 дней'], ['overdue', 'Просрочено']];
     var counts = {};
     filters.forEach(function (f) { counts[f[0]] = list.filter(function (p) { return payMatchesFilter(p, f[0]); }).length; });
-    var title = isManager ? 'Мои платежи' : 'Платежи: ' + list.length + ' ' + plural(list.length, 'договор', 'договора', 'договоров') + ' в стадии «Оплата»';
+    var curMgr = isManager ? mgr(currentManagerId()) : null;
+    var title = isManager ? 'Мои платежи: ' + curMgr.name : 'Платежи: ' + list.length + ' ' + plural(list.length, 'договор', 'договора', 'договоров') + ' в стадии «Оплата»';
     var lead = 'Контроль оплат по договорам: сколько получено, сколько осталось и когда следующий платёж. Статус на ' + fmtDateRu(D.payments.today) +
       ': «в графике» — следующий платёж дальше 7 дней; «скоро» — в течение 7 дней; «просрочено» — срок прошёл, оплаты нет. Все данные вымышленные.';
-    if (isManager) lead = 'В роли менеджера видны только ваши платежи. ' + lead;
+    if (isManager) lead = curMgr.name + ' — в роли менеджера видны только ваши платежи. ' + lead;
     var html = viewHead(isManager ? 'Мои платежи · демо' : 'Платежи · контроль оплат', title, lead);
     html += '<p class="demo-strip">Демо: платежи, графики, шаблоны и журнал напоминаний вымышлены. Реально ничего не отправляется.</p>';
     html += payKpisHtml(totals, isManager ? 'ваши договоры' : list.length + ' ' + plural(list.length, 'договор', 'договора', 'договоров'));
@@ -717,7 +765,8 @@
         return '<button type="button" class="chip' + (filter === f[0] ? ' accent' : '') + '" data-action="pay-filter" data-filter="' + f[0] + '" aria-pressed="' + (filter === f[0] ? 'true' : 'false') + '">' + f[1] + ' · ' + counts[f[0]] + '</button>';
       }).join('') + '</div><p class="panel-sub">Показано: <b>' + filtered.length + '</b> из ' + list.length + '</p></div>';
     if (!list.length) {
-      html += '<div class="empty"><b>У вас пока нет платежей в демо</b><p>Роль «Менеджер» в демо — Денис Крук. В его сделках нет договоров в стадии «Оплата», поэтому платежей нет. Три примера платежей — у Ирины Мельник и Павла Гриневича.</p><a class="btn ghost btn-sm" href="#/app/deals">Мои сделки</a></div>';
+      var emptyName = isManager ? curMgr.name : '';
+      html += '<div class="empty"><b>Платежей пока нет</b><p>' + (emptyName ? esc(emptyName) + ' — в демо-сделках этого менеджера нет договоров в стадии «Оплата», поэтому платежей нет. ' : 'В демо-сделках нет договоров в стадии «Оплата», поэтому платежей нет. ') + 'Три примера платежей — у Ирины Мельник и Павла Гриневича.</p><a class="btn ghost btn-sm" href="#/app/deals">Мои сделки</a></div>';
     } else if (!filtered.length) {
       html += '<div class="empty"><b>По этому фильтру платежей нет</b><p>Попробуйте другой период или покажите все платежи.</p><button type="button" class="btn ghost btn-sm" data-action="pay-filter" data-filter="all">Показать все</button></div>';
     } else {
@@ -744,7 +793,7 @@
       '<span class="call-open" aria-hidden="true">→</span></a>';
   }
   function visibleCalls() {
-    var list = D.calls.filter(function (c) { return state.role !== 'manager' || c.managerId === MGR_ROLE; });
+    var list = D.calls.filter(function (c) { return state.role !== 'manager' || c.managerId === currentManagerId(); });
     if (state.filterManager !== 'all') list = list.filter(function (c) { return c.managerId === state.filterManager; });
     if (state.filterScore === 'high') list = list.filter(function (c) { return c.score >= 80; });
     else if (state.filterScore === 'mid') list = list.filter(function (c) { return c.score >= 65 && c.score < 80; });
@@ -752,11 +801,12 @@
     return list;
   }
   function viewCalls() {
-    var total = D.calls.filter(function (c) { return state.role !== 'manager' || c.managerId === MGR_ROLE; });
+    var total = D.calls.filter(function (c) { return state.role !== 'manager' || c.managerId === currentManagerId(); });
     var list = visibleCalls();
-    var title = state.role === 'manager' ? 'Мои звонки: ' + total.length + ' ' + callsWord(total.length) : 'Звонки: ' + total.length + ' ' + callsWord(total.length) + ' с разбором';
+    var curMgr = state.role === 'manager' ? mgr(currentManagerId()) : null;
+    var title = state.role === 'manager' ? 'Мои звонки: ' + curMgr.name + ' — ' + total.length + ' ' + callsWord(total.length) : 'Звонки: ' + total.length + ' ' + callsWord(total.length) + ' с разбором';
     var lead = 'Оценка 0–100, этапы разговора, что хорошо и что исправить. Нажмите на звонок, чтобы открыть разбор.';
-    lead += state.role === 'manager' ? ' В демо — 2 ваших звонка из 22 за неделю; в роли менеджера видны только ваши звонки.' : ' В демо — 8 звонков из 116 за неделю.';
+    lead += state.role === 'manager' ? ' В демо — ' + total.length + ' ваших ' + callsWord(total.length) + ' из ' + curMgr.calls + ' за неделю; в роли менеджера видны только ваши звонки.' : ' В демо — 8 звонков из 116 за неделю.';
     var html = viewHead('Звонки и разбор', title, lead);
     if (state.role === 'manager') html += durationPanelHtml(total, { extra: false, note: 'по вашим ' + total.length + ' разобранным звонкам', foot: 'По вашим разобранным звонкам; недельная статистика команды менеджеру недоступна.' });
     else html += durationPanelHtml(total, { extra: true, note: 'по ' + total.length + ' разобранным звонкам · не смешивать с 116 звонками недели' });
@@ -844,7 +894,7 @@
   function viewCall(id) {
     var c = callById(id);
     if (!c) return '<div class="empty"><b>Звонок не найден</b><p>Возможно, ссылка устарела. Вернитесь к списку звонков.</p><a class="btn ghost btn-sm" href="#/app/calls">Все звонки</a></div>';
-    if (state.role === 'manager' && c.managerId !== MGR_ROLE) return '<div class="empty"><b>Это чужой звонок</b><p>В роли менеджера видны только ваши звонки.</p><a class="btn ghost btn-sm" href="#/app/calls">Мои звонки</a></div>';
+    if (state.role === 'manager' && c.managerId !== currentManagerId()) return '<div class="empty"><b>Это чужой звонок</b><p>В роли менеджера видны только ваши звонки.</p><a class="btn ghost btn-sm" href="#/app/calls">Мои звонки</a></div>';
     var m = mgr(c.managerId);
     var html = '<a class="back-link" href="#/app/calls">← Все звонки</a>';
     html += '<div class="view-head call-head"><div class="view-head-copy"><p class="eyebrow">Разбор звонка · ' + c.date + ' · ' + c.time + '</p><h1>' + esc(c.client) + '</h1>' +
@@ -925,22 +975,24 @@
       '<div><h3>План обучения</h3><ol class="action-list">' + sel.training.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></div></div>' +
       '<p class="mgr-strong"><b>Сильная сторона.</b> ' + esc(sel.strong) + '</p>' +
       '<p class="mgr-weakline"><b>Слабое место.</b> ' + esc(sel.weak) + '</p>' +
-      '<div class="mgr-actions"><button type="button" class="btn ghost btn-sm" data-action="show-manager-calls" data-id="' + sel.id + '">Открыть звонки менеджера →</button><a class="btn ghost btn-sm" href="#/app/training">Обучение</a></div>' +
+      '<div class="mgr-actions"><button type="button" class="btn btn-sm" data-action="open-manager-cabinet" data-id="' + sel.id + '">Открыть кабинет менеджера →</button><button type="button" class="btn ghost btn-sm" data-action="show-manager-calls" data-id="' + sel.id + '">Звонки менеджера →</button><a class="btn ghost btn-sm" href="#/app/training">Обучение</a></div>' +
       '</section>';
     return html;
   }
 
   /* ---------- обучение ---------- */
   function viewTraining() {
-    var done = state.lessonsDone.length;
+    var p = progress();
+    var done = p.lessonsDone.length;
     var strong = strongAnswers();
+    var who = state.role === 'manager' ? mgr(currentManagerId()).name : null;
     var html = viewHead('Обучение', 'Уроки по слабым местам и тренажёр возражений',
-      'Четыре коротких урока на примерах звонков «ДомСтроя» и тренажёр «Дорого» / «Подумаю». Прогресс хранится в браузере — это демо.');
+      'Четыре коротких урока на примерах звонков «ДомСтроя» и тренажёр «Дорого» / «Подумаю». Прогресс хранится в браузере — это демо.' + (who ? ' Личный кабинет: ' + esc(who) + ' — прогресс отдельный для каждого менеджера.' : ''));
     html += '<div class="trainer-progress"><div class="tp-item"><p class="tp-label">Уроки</p><p class="tp-value">' + done + ' из ' + D.lessons.length + '</p><div class="tp-track"><span style="width:' + (done / D.lessons.length * 100) + '%"></span></div></div>' +
       '<div class="tp-item"><p class="tp-label">Тренажёр: сильные ответы</p><p class="tp-value">' + strong + ' из ' + D.trainer.objections.length + '</p><div class="tp-track"><span style="width:' + (strong / D.trainer.objections.length * 100) + '%"></span></div></div></div>';
     html += '<section class="panel"><div class="panel-head"><h2>Уроки и кейсы</h2><span class="panel-sub">' + D.lessons.length + ' урока · 22 минуты · по желанию</span></div><div class="lessons">';
     D.lessons.forEach(function (l) {
-      var isDone = state.lessonsDone.indexOf(l.id) !== -1;
+      var isDone = p.lessonsDone.indexOf(l.id) !== -1;
       var open = state.openLesson === l.id;
       html += '<details class="lesson" data-lesson="' + l.id + '"' + (open ? ' open' : '') + '><summary><span class="lesson-tag">' + esc(l.tag) + '</span><span class="lesson-title">' + esc(l.title) + '</span><span class="lesson-meta">' + esc(l.duration) + (isDone ? ' · пройден' : '') + '</span></summary>' +
         '<div class="lesson-body"><p class="lesson-summary">' + esc(l.summary) + '</p><ul class="dot-list">' + l.points.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' +
@@ -948,12 +1000,12 @@
         '<button type="button" class="btn ' + (isDone ? 'ghost' : '') + ' btn-sm" data-action="toggle-lesson" data-id="' + l.id + '">' + (isDone ? 'Пройден · отменить отметку' : 'Отметить пройденным') + '</button></div></details>';
     });
     html += '</div></section>';
-    var cur = state.trainer.current;
+    var cur = p.trainer.current;
     var obj = D.trainer.objections.filter(function (o) { return o.id === cur; })[0] || D.trainer.objections[0];
-    var answer = state.trainer.answers[obj.id];
+    var answer = p.trainer.answers[obj.id];
     html += '<section class="panel trainer"><div class="panel-head"><h2>Тренажёр возражений</h2><span class="panel-sub">выберите ответ — покажем разбор</span></div>';
     html += '<div class="trainer-tabs" role="group" aria-label="Возражение">' + D.trainer.objections.map(function (o) {
-      var a = state.trainer.answers[o.id];
+      var a = p.trainer.answers[o.id];
       var solved = false;
       if (a) { var op = o.options.filter(function (x) { return x.id === a; })[0]; solved = op && op.verdict === 'best'; }
       return '<button type="button" class="chip' + (o.id === obj.id ? ' accent' : '') + '" data-action="trainer-objection" data-id="' + o.id + '" aria-pressed="' + (o.id === obj.id ? 'true' : 'false') + '">' + esc(o.label) + (solved ? ' · есть сильный ответ' : '') + '</button>';
@@ -989,7 +1041,7 @@
     html += '</div><aside class="panel checklist-panel"><div class="panel-head"><h2>Чек-лист звонка</h2><span class="panel-sub" id="check-count">' + checked + ' из ' + D.checklist.length + '</span></div>' +
       '<p class="panel-foot check-note">Отмечайте пункты перед звонком. Отметки хранятся в браузере.</p><div class="checklist">';
     D.checklist.forEach(function (item, i) {
-      html += '<label class="check-item"><input type="checkbox" data-checklist="' + i + '"' + (state.checklist[i] ? ' checked' : '') + '><span>' + esc(item) + '</span></label>';
+      html += '<label class="check-item"><input type="checkbox" data-checklist="' + i + '"' + (progress().checklist[i] ? ' checked' : '') + '><span>' + esc(item) + '</span></label>';
     });
     html += '</div><button type="button" class="btn ghost btn-sm" data-action="reset-checklist">Сбросить отметки</button></aside></div>';
     return html;
@@ -1100,7 +1152,7 @@
   function viewDealCard(id) {
     var d = dealById(id);
     if (!d) return '<div class="empty"><b>Сделка не найдена</b><p>Возможно, ссылка устарела. Вернитесь к списку сделок.</p><a class="btn ghost btn-sm" href="#/app/deals">Все сделки</a></div>';
-    if (state.role === 'manager' && d.managerId !== MGR_ROLE) return '<div class="empty"><b>Это чужая сделка</b><p>В роли менеджера видны только ваши сделки.</p><a class="btn ghost btn-sm" href="#/app/deals">Мои сделки</a></div>';
+    if (state.role === 'manager' && d.managerId !== currentManagerId()) return '<div class="empty"><b>Это чужая сделка</b><p>В роли менеджера видны только ваши сделки.</p><a class="btn ghost btn-sm" href="#/app/deals">Мои сделки</a></div>';
     var m = mgr(d.managerId);
     var st = null;
     D.dealStages.forEach(function (x) { if (x.id === d.stage) st = x; });
@@ -1131,10 +1183,11 @@
   /* ---------- сделки ---------- */
   function viewDeals() {
     var isMgr = state.role === 'manager';
-    var list = D.deals.filter(function (d) { return !isMgr || d.managerId === MGR_ROLE; });
+    var list = D.deals.filter(function (d) { return !isMgr || d.managerId === currentManagerId(); });
     var total = list.reduce(function (s, d) { return s + d.amount; }, 0);
-    var title = isMgr ? 'Мои сделки: ' + list.length + ' карточки на ' + money(total) : 'Канбан: от новой заявки до оплаты';
-    var lead = (isMgr ? 'Только ваши сделки. ' : 'Пайплайн на ' + META.prepared + ': ') + list.length + ' ' + plural(list.length, 'сделка', 'сделки', 'сделок') + ' на ' + money(total) + '. Пять этапов, у каждой карточки — сумма, менеджер, следующий шаг и риск.';
+    var curMgr = isMgr ? mgr(currentManagerId()) : null;
+    var title = isMgr ? 'Мои сделки: ' + curMgr.name + ' — ' + list.length + ' ' + plural(list.length, 'карточка', 'карточки', 'карточек') + ' на ' + money(total) : 'Канбан: от новой заявки до оплаты';
+    var lead = (isMgr ? 'Только ваши сделки — ' + curMgr.name + '. ' : 'Пайплайн на ' + META.prepared + ': ') + list.length + ' ' + plural(list.length, 'сделка', 'сделки', 'сделок') + ' на ' + money(total) + '. Пять этапов, у каждой карточки — сумма, менеджер, следующий шаг и риск.';
     var html = viewHead('Сделки · CRM-лайт', title, lead);
     html += '<div class="board-scroll"><div class="board">';
     D.dealStages.forEach(function (st) {
@@ -1361,6 +1414,16 @@
       return;
     }
     if (action === 'set-role') { setRole(t.getAttribute('data-role')); return; }
+    if (action === 'open-manager-cabinet') {
+      var omid = t.getAttribute('data-id');
+      if (!mgr(omid)) return;
+      state.role = 'manager'; state.managerId = omid;
+      state.paymentFilter = 'all'; state.reminderDraftDeal = null; state.filterManager = 'all'; state.filterScore = 'all';
+      save(); syncRoleButtons();
+      if (location.hash === '#/app/dashboard') { renderSidebar('dashboard'); renderView('dashboard', null); window.scrollTo(0, 0); }
+      else location.hash = '#/app/dashboard';
+      return;
+    }
     if (action === 'toggle-menu') { if (sidebarEl.classList.contains('open')) closeMenu(); else openMenu(); return; }
     if (action === 'close-menu') { closeMenu(); return; }
     if (action === 'reset-filters') { state.filterManager = 'all'; state.filterScore = 'all'; rerender(); return; }
@@ -1382,14 +1445,15 @@
     }
     if (action === 'toggle-lesson') {
       var id = t.getAttribute('data-id');
-      var idx = state.lessonsDone.indexOf(id);
-      if (idx === -1) state.lessonsDone.push(id); else state.lessonsDone.splice(idx, 1);
+      var lessonList = progress().lessonsDone;
+      var idx = lessonList.indexOf(id);
+      if (idx === -1) lessonList.push(id); else lessonList.splice(idx, 1);
       save(); rerender(); return;
     }
-    if (action === 'trainer-objection') { state.trainer.current = t.getAttribute('data-id'); rerender(); return; }
-    if (action === 'trainer-answer') { state.trainer.answers[state.trainer.current] = t.getAttribute('data-id'); save(); rerender(); return; }
-    if (action === 'trainer-reset') { state.trainer.answers[state.trainer.current] = null; save(); rerender(); return; }
-    if (action === 'reset-checklist') { state.checklist = {}; save(); rerender(); return; }
+    if (action === 'trainer-objection') { progress().trainer.current = t.getAttribute('data-id'); rerender(); return; }
+    if (action === 'trainer-answer') { progress().trainer.answers[progress().trainer.current] = t.getAttribute('data-id'); save(); rerender(); return; }
+    if (action === 'trainer-reset') { progress().trainer.answers[progress().trainer.current] = null; save(); rerender(); return; }
+    if (action === 'reset-checklist') { progress().checklist = {}; save(); rerender(); return; }
     if (action === 'print-report') { window.print(); return; }
     if (action === 'save-integration') {
       var card = t.closest('.integration-card');
@@ -1403,6 +1467,17 @@
     var t = e.target;
     if (t.id === 'filter-manager') { state.filterManager = t.value; rerender(); return; }
     if (t.id === 'filter-score') { state.filterScore = t.value; rerender(); return; }
+    if (t.id === 'view-manager') {
+      if (!mgr(t.value)) return;
+      state.managerId = t.value; state.paymentFilter = 'all'; state.reminderDraftDeal = null; state.filterManager = 'all'; state.filterScore = 'all'; save();
+      syncRoleButtons();
+      var vr = parseRoute();
+      if (vr.kind === 'app') {
+        if (vr.param && (vr.view === 'calls' || vr.view === 'deals')) { vr.param = null; history.replaceState(null, '', '#/app/' + vr.view); }
+        renderSidebar(vr.view); renderView(vr.view, vr.param); window.scrollTo(0, 0);
+      }
+      return;
+    }
     if (!t.closest) return;
     if (t.closest('#est-form')) {
       if (t.name === 'model') { state.estimate.model = t.value; save(); refreshEstimate(); }
@@ -1417,7 +1492,7 @@
       return;
     }
     if (t.matches && t.matches('input[data-checklist]')) {
-      state.checklist[t.getAttribute('data-checklist')] = t.checked;
+      progress().checklist[t.getAttribute('data-checklist')] = t.checked;
       save();
       var cnt = document.getElementById('check-count');
       if (cnt) cnt.textContent = checkedCount() + ' из ' + D.checklist.length;

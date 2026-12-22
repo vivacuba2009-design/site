@@ -10,7 +10,7 @@
   var ROLE_NOTE = {
     owner: 'Видит всё: деньги, команду, отчёт и настройки.',
     rop: 'Видит команду и отчёт. Маржа в смете скрыта.',
-    manager: 'Видит только свои звонки и сделки. Без рейтинга, отчёта и настроек.'
+    manager: 'Видит только свои звонки, сделки и платежи. Без рейтинга, отчёта и настроек.'
   };
   var RISK = { low: 'Низкий', mid: 'Средний', high: 'Высокий' };
   var STAGE_STATUS = { ok: 'отработан', weak: 'слабо', skip: 'пропущен' };
@@ -28,7 +28,9 @@
     checklist: {},
     lessonsDone: [],
     estimate: { model: 'm2', foundation: 'f0', options: ['electric', 'plumbing', 'roof'], delivery: 'suburb', km: 18 },
-    player: { id: null, pos: 0, playing: false }
+    player: { id: null, pos: 0, playing: false },
+    paymentFilter: 'all',
+    reminderDraftDeal: null
   };
   var playerTimer = null;
   var toastTimer = null;
@@ -167,13 +169,14 @@
     ] },
     { group: 'Деньги и отчёт', items: [
       { id: 'estimate', label: 'Смета', roles: ['owner', 'rop', 'manager'] },
+      { id: 'payments', label: 'Платежи', roles: ['owner', 'rop', 'manager'] },
       { id: 'report', label: 'Отчёт', roles: ['owner', 'rop'] },
       { id: 'settings', label: 'Настройки', roles: ['owner', 'rop'] }
     ] }
   ];
   var VIEWS = {
     dashboard: viewDashboard, calls: viewCalls, rating: viewRating, training: viewTraining,
-    scripts: viewScripts, deals: viewDeals, estimate: viewEstimate, report: viewReport, settings: viewSettings
+    scripts: viewScripts, deals: viewDeals, estimate: viewEstimate, payments: viewPayments, report: viewReport, settings: viewSettings
   };
   function findNav(id) {
     for (var g = 0; g < NAV.length; g++) for (var i = 0; i < NAV[g].items.length; i++) if (NAV[g].items[i].id === id) return NAV[g].items[i];
@@ -201,6 +204,10 @@
       if (r.view === 'calls' && r.param) {
         var c = callById(r.param);
         if (!c || (state.role === 'manager' && c.managerId !== MGR_ROLE)) { history.replaceState(null, '', '#/app/calls'); showApp('calls', null); return; }
+      }
+      if (r.view === 'deals' && r.param) {
+        var dd = dealById(r.param);
+        if (!dd || (state.role === 'manager' && dd.managerId !== MGR_ROLE)) { history.replaceState(null, '', '#/app/deals'); showApp('deals', null); return; }
       }
       showApp(r.view, r.param);
     } else {
@@ -241,6 +248,7 @@
         var label = it.label;
         if (it.id === 'calls' && state.role === 'manager') label = 'Мои звонки';
         if (it.id === 'deals' && state.role === 'manager') label = 'Мои сделки';
+        if (it.id === 'payments' && state.role === 'manager') label = 'Мои платежи';
         html += '<a class="side-link' + (active ? ' is-active' : '') + '" href="#/app/' + it.id + '"' + (active ? ' aria-current="page"' : '') + '>' + esc(label) + '</a>';
       });
     });
@@ -253,6 +261,7 @@
     view = view || 'dashboard';
     var html = '';
     if (view === 'calls' && param) html = viewCall(param);
+    else if (view === 'deals' && param) html = viewDealCard(param);
     else html = VIEWS[view](param);
     mainEl.innerHTML = html;
     mainEl.setAttribute('data-view', view);
@@ -288,7 +297,7 @@
   }
   function setRole(role) {
     if (!ROLES[role] || role === state.role) return;
-    state.role = role; save();
+    state.role = role; state.paymentFilter = 'all'; state.reminderDraftDeal = null; save();
     syncRoleButtons();
     var r = parseRoute();
     if (r.kind !== 'app') return;
@@ -416,6 +425,8 @@
     var html = viewHead(isOwner ? 'Дашборд собственника' : 'Дашборд РОПа', title, lead,
       '<a class="btn ghost btn-sm" href="#/app/report">Открыть отчёт</a>');
     html += '<div class="kpi-grid">' + kpis.map(kpiCard).join('') + '</div>';
+    if (isOwner) html += ownerPaymentsBlock();
+    html += '<div class="dash-grid">' + durationPanelHtml(D.calls, { extra: true, note: 'по 8 разобранным звонкам · не смешивать с 116 звонками недели' }) + channelsPanelHtml() + '</div>';
     html += '<div class="dash-grid"><section class="panel chart-panel"><div class="panel-head"><h2>Договоры по дням недели</h2><span class="panel-sub">тыс. BYN · план ' + fmt(Math.round(t.plan / 7)) + ' в день</span></div>' + chartDaily() + '</section>' +
       '<section class="panel"><div class="panel-head"><h2>Конверсия звонок → договор</h2><span class="panel-sub">по менеджерам</span></div>' + convBars(t) + '</section></div>';
     html += '<div class="dash-grid"><section class="panel"><div class="panel-head"><h2>Воронка недели</h2><span class="panel-sub">от звонка до оплаты · ' + D.funnel[0].count + ' → ' + D.funnel[D.funnel.length - 1].count + '</span></div>' + funnelHtml(t) + '<p class="panel-foot">Конверсия шага — к предыдущему этапу. Из 8 договоров 6 оплачены полностью, 2 — частично.</p></section>' +
@@ -452,6 +463,275 @@
     return html;
   }
 
+  /* ---------- оплаты, рассрочка и напоминания (демо) ---------- */
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function isoDay(s) { var p = s.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2]); }
+  function daysBetween(fromIso, toIso) { return Math.round((isoDay(toIso) - isoDay(fromIso)) / 86400000); }
+  function isoAddDays(iso, days) {
+    var d = new Date(isoDay(iso) + days * 86400000);
+    return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+  }
+  function fmtDateRu(iso) { var p = iso.split('-'); return p[2] + '.' + p[1] + '.' + p[0]; }
+  function fmtDateShort(iso) { var p = iso.split('-'); return p[2] + '.' + p[1]; }
+  function dealById(id) { for (var i = 0; i < D.deals.length; i++) if (D.deals[i].id === id) return D.deals[i]; return null; }
+
+  function paymentInfo(pd) {
+    var deal = dealById(pd.dealId);
+    var today = D.payments.today;
+    var paidTotal = 0;
+    var insts = pd.installments.map(function (it) {
+      if (it.paid) paidTotal += it.amount;
+      return { due: it.due, amount: it.amount, paid: !!it.paid, paidAt: it.paidAt || null, days: daysBetween(today, it.due) };
+    }).sort(function (a, b) { return a.due < b.due ? -1 : a.due > b.due ? 1 : 0; });
+    var unpaid = insts.filter(function (x) { return !x.paid; });
+    var overdue = unpaid.filter(function (x) { return x.days < 0; });
+    var next = unpaid.length ? unpaid[0] : null;
+    var status = !next ? 'paid' : overdue.length ? 'overdue' : next.days <= D.payments.soonDays ? 'soon' : 'in_schedule';
+    return {
+      deal: deal, planType: pd.planType, planNote: pd.planNote, installments: insts, paidTotal: paidTotal,
+      remain: deal.amount - paidTotal, paidPct: paidTotal / deal.amount, overdue: overdue, next: next, status: status,
+      overdueAmount: overdue.reduce(function (s, x) { return s + x.amount; }, 0),
+      nextDays: next ? next.days : null
+    };
+  }
+  function paymentInfos() {
+    var list = D.payments.deals.map(paymentInfo);
+    if (state.role === 'manager') list = list.filter(function (p) { return p.deal.managerId === MGR_ROLE; });
+    return list;
+  }
+  function paymentTotals(list) {
+    var t = { contract: 0, received: 0, remain: 0, overdueAmount: 0, overdueCount: 0, overdueDeals: 0, dueSoonAmount: 0, dueSoonCount: 0, unpaidCount: 0 };
+    var today = D.payments.today;
+    var horizon = isoAddDays(today, D.payments.aheadDays);
+    list.forEach(function (p) {
+      t.contract += p.deal.amount; t.received += p.paidTotal; t.remain += p.remain;
+      t.overdueAmount += p.overdueAmount; t.overdueCount += p.overdue.length;
+      if (p.overdue.length) t.overdueDeals += 1;
+      p.installments.forEach(function (it) {
+        if (it.paid) return;
+        t.unpaidCount += 1;
+        if (it.due >= today && it.due <= horizon) { t.dueSoonAmount += it.amount; t.dueSoonCount += 1; }
+      });
+    });
+    t.paidPct = t.contract ? t.received / t.contract : 0;
+    return t;
+  }
+  function payMatchesFilter(p, filter) {
+    if (filter === 'overdue') return p.overdue.length > 0;
+    if (filter === 'today') return p.installments.some(function (x) { return !x.paid && x.due === D.payments.today; });
+    if (filter === 'week') return p.installments.some(function (x) { var d = daysBetween(D.payments.today, x.due); return !x.paid && d >= 0 && d <= D.payments.soonDays; });
+    return true;
+  }
+  function payStatusLabel(status) { return status === 'overdue' ? 'просрочено' : status === 'soon' ? 'скоро' : status === 'paid' ? 'оплачено' : 'в графике'; }
+  function payStatusChip(status) { return '<span class="pay-status ' + status + '">' + payStatusLabel(status) + '</span>'; }
+  function payKpisHtml(t, scopeLabel) {
+    return '<div class="pay-kpis">' +
+      '<div class="pay-kpi"><p class="kpi-label">Получено</p><p class="pay-kpi-value">' + money(t.received) + '</p><p class="kpi-note">' + pct(t.paidPct) + ' от ' + money(t.contract) + (scopeLabel ? ' · ' + esc(scopeLabel) : '') + '</p></div>' +
+      '<div class="pay-kpi"><p class="kpi-label">Осталось</p><p class="pay-kpi-value">' + money(t.remain) + '</p><p class="kpi-note">' + t.unpaidCount + ' ' + plural(t.unpaidCount, 'платёж', 'платежа', 'платежей') + ' по графику</p></div>' +
+      '<div class="pay-kpi pay-kpi-bad"><p class="kpi-label">Просрочено</p><p class="pay-kpi-value">' + money(t.overdueAmount) + '</p><p class="kpi-note">' + t.overdueCount + ' ' + plural(t.overdueCount, 'платёж', 'платежа', 'платежей') + ' · ' + t.overdueDeals + ' ' + plural(t.overdueDeals, 'договор', 'договора', 'договоров') + '</p></div>' +
+      '<div class="pay-kpi"><p class="kpi-label">Ближайшие 30 дней</p><p class="pay-kpi-value">' + money(t.dueSoonAmount) + '</p><p class="kpi-note">' + t.dueSoonCount + ' ' + plural(t.dueSoonCount, 'платёж', 'платежа', 'платежей') + ' до ' + fmtDateRu(isoAddDays(D.payments.today, D.payments.aheadDays)) + '</p></div>' +
+    '</div>';
+  }
+  function paymentsChart(list) {
+    var today = D.payments.today;
+    var start = isoAddDays(today, -((new Date(isoDay(today)).getUTCDay() + 6) % 7));
+    var weeks = 10, sums = [];
+    for (var i = 0; i < weeks; i++) sums.push(0);
+    list.forEach(function (p) {
+      p.installments.forEach(function (it) {
+        if (it.paid) return;
+        var dd = daysBetween(start, it.due);
+        if (dd < 0) return;
+        var idx = Math.floor(dd / 7);
+        if (idx >= 0 && idx < weeks) sums[idx] += it.amount;
+      });
+    });
+    var W = 660, H = 280, top = 34, bottom = 44, padL = 40, padR = 8;
+    var plotH = H - top - bottom, plotW = W - padL - padR;
+    var maxVal = Math.max.apply(null, sums);
+    var max = Math.max(10000, Math.ceil(maxVal / 5000) * 5000);
+    var slot = plotW / weeks, barW = 32;
+    var parts = [];
+    parts.push('<svg class="svg-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Ожидаемые поступления по неделям: ' + sums.map(fmt).join(', ') + ' BYN">');
+    for (var k = 1; k <= 3; k++) {
+      var gy = top + plotH - (plotH * k / 3);
+      parts.push('<line x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + gy.toFixed(1) + '" stroke="#DFDDD6" stroke-width="1"/>');
+      parts.push('<text x="' + (padL - 6) + '" y="' + (gy + 4).toFixed(1) + '" text-anchor="end" font-size="13" fill="#62615A">' + fmt(Math.round(max * k / 3 / 1000)) + '</text>');
+    }
+    for (var j = 0; j < weeks; j++) {
+      var x = padL + j * slot + (slot - barW) / 2;
+      var h = (sums[j] / max) * plotH;
+      var y = top + plotH - h;
+      if (sums[j] > 0) {
+        parts.push('<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW + '" height="' + h.toFixed(1) + '" rx="1" fill="#9A3B12"><title>Неделя ' + fmtDateShort(isoAddDays(start, j * 7)) + ': ' + money(sums[j]) + '</title></rect>');
+        parts.push('<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (y - 8).toFixed(1) + '" text-anchor="middle" font-size="15" fill="#16161A">' + fmt(sums[j]) + '</text>');
+      } else {
+        parts.push('<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (top + plotH - 8) + '" text-anchor="middle" font-size="14" fill="#62615A">0</text>');
+      }
+      parts.push('<text x="' + (padL + j * slot + slot / 2).toFixed(1) + '" y="' + (H - 16) + '" text-anchor="middle" font-size="15" fill="#16161A">' + fmtDateShort(isoAddDays(start, j * 7)) + '</text>');
+    }
+    parts.push('<line x1="' + padL + '" y1="' + (top + plotH) + '" x2="' + (W - padR) + '" y2="' + (top + plotH) + '" stroke="#DFDDD6" stroke-width="1"/>');
+    parts.push('<text x="' + (padL - 6) + '" y="' + (top - 12) + '" text-anchor="end" font-size="12" fill="#62615A">тыс.</text>');
+    parts.push('</svg>');
+    return parts.join('');
+  }
+  function ownerPaymentsBlock() {
+    var list = paymentInfos();
+    var t = paymentTotals(list);
+    var overdueRows = [];
+    list.forEach(function (p) { p.overdue.forEach(function (it) { overdueRows.push({ p: p, it: it }); }); });
+    overdueRows.sort(function (a, b) { return a.it.days - b.it.days; });
+    var overdueHtml = overdueRows.length ? '<ul class="overdue-list">' + overdueRows.map(function (o) {
+      var d = o.p.deal, m = mgr(d.managerId), n = Math.abs(o.it.days);
+      return '<li><div class="overdue-who"><b>' + esc(d.client) + '</b><span>' + esc(d.id + ' · ' + d.title) + '</span></div>' +
+        '<div class="overdue-meta"><b>' + money(o.it.amount) + '</b><span>' + esc(m.name) + ' · срок ' + fmtDateRu(o.it.due) + ' · просрочка ' + n + ' ' + plural(n, 'день', 'дня', 'дней') + '</span></div></li>';
+    }).join('') + '</ul>' : '<p class="panel-foot">Просроченных платежей нет.</p>';
+    return '<section class="panel pay-panel" id="owner-payments">' +
+      '<div class="panel-head"><h2>Оплаты и рассрочка</h2><span class="panel-sub">' + list.length + ' договора в стадии «Оплата» · на ' + fmtDateRu(D.payments.today) + ' · демо</span></div>' +
+      payKpisHtml(t, '') +
+      '<div class="pay-owner-grid">' +
+        '<div class="pay-chart"><h3>Поступления по неделям</h3><p class="pay-chart-sub">Ожидаемые платежи по графику, BYN · 10 недель</p>' + paymentsChart(list) +
+          '<p class="panel-foot">Просроченный платёж ' + money(t.overdueAmount) + ' в график не входит — он в списке просрочек.</p></div>' +
+        '<div class="pay-overdue"><h3>Просрочки</h3>' + overdueHtml + '</div>' +
+      '</div>' +
+      '<div class="pay-panel-foot"><a class="btn ghost btn-sm" href="#/app/payments">Открыть платежи →</a><span class="panel-sub">Графики, фильтры и напоминания — в разделе «Платежи».</span></div>' +
+    '</section>';
+  }
+
+  function paymentsTableHtml(rows) {
+    var html = '<div class="pay-table-wrap"><table class="table pay-table" id="payments-table"><thead><tr><th>Клиент</th><th>Менеджер</th><th>Сумма договора</th><th>Оплачено</th><th>Остаток</th><th>Следующий платёж</th><th>Статус</th><th>Действие</th></tr></thead><tbody>';
+    rows.forEach(function (p) {
+      var d = p.deal, m = mgr(d.managerId);
+      var nextTxt = p.next ? fmtDateRu(p.next.due) + ' · ' + money(p.next.amount) : '—';
+      var nextSub = '';
+      if (p.next) {
+        if (p.next.days < 0) nextSub = 'просрочен на ' + Math.abs(p.next.days) + ' ' + plural(Math.abs(p.next.days), 'день', 'дня', 'дней');
+        else if (p.next.days === 0) nextSub = 'сегодня';
+        else nextSub = 'через ' + p.next.days + ' ' + plural(p.next.days, 'день', 'дня', 'дней');
+      }
+      html += '<tr class="pay-row" data-deal="' + d.id + '">' +
+        '<td data-label="Клиент"><b>' + esc(d.client) + '</b><span class="pay-sub">' + esc(d.id + ' · ' + d.title) + '</span></td>' +
+        '<td data-label="Менеджер">' + esc(m.name) + '</td>' +
+        '<td data-label="Сумма договора">' + money(d.amount) + '</td>' +
+        '<td data-label="Оплачено"><b>' + money(p.paidTotal) + '</b> <span class="pay-pct">' + pct(p.paidPct) + '</span><span class="pay-bar"><i style="width:' + (p.paidPct * 100).toFixed(1) + '%"></i></span></td>' +
+        '<td data-label="Остаток">' + money(p.remain) + '</td>' +
+        '<td data-label="Следующий платёж"><b>' + nextTxt + '</b><span class="pay-sub">' + esc(nextSub) + '</span></td>' +
+        '<td data-label="Статус">' + payStatusChip(p.status) + '</td>' +
+        '<td data-label="Действие"><button type="button" class="btn ghost btn-sm" data-action="remind" data-deal="' + d.id + '">Напомнить</button></td>' +
+      '</tr>';
+    });
+    return html + '</tbody></table></div>';
+  }
+  function payScheduleHtml(p) {
+    var d = p.deal;
+    var rows = p.installments.map(function (it) {
+      var isNext = p.next && !it.paid && it.due === p.next.due && it.amount === p.next.amount;
+      var cls = it.paid ? 'paid' : it.days < 0 ? 'overdue' : isNext ? (it.days === 0 ? 'today next' : 'next') : 'wait';
+      var st = it.paid ? 'оплачено' : it.days < 0 ? 'просрочено' : isNext ? (it.days === 0 ? 'следующий · сегодня' : 'следующий') : 'ожидается';
+      return '<li class="sched-row ' + cls + '"><span class="sched-date">' + fmtDateRu(it.due) + '</span><span class="sched-amount">' + money(it.amount) + '</span><span class="sched-state">' + st + '</span></li>';
+    }).join('');
+    return '<article class="panel schedule-card" data-deal="' + d.id + '">' +
+      '<div class="sched-head"><h3>' + esc(d.client) + '</h3><span class="sched-type">' + esc(p.planType) + '</span></div>' +
+      '<p class="sched-note">' + esc(p.planNote) + '</p>' +
+      '<ul class="sched-list">' + rows + '</ul>' +
+      '<p class="sched-total"><span>Оплачено ' + money(p.paidTotal) + ' · остаток ' + money(p.remain) + '</span>' + payStatusChip(p.status) + '</p>' +
+    '</article>';
+  }
+  function fillTemplate(str, info, inst) {
+    var d = info.deal;
+    var days = inst && inst.days < 0 ? Math.abs(inst.days) : 0;
+    return String(str).replace(/\{client\}/g, d.client).replace(/\{dealTitle\}/g, d.title).replace(/\{deal\}/g, d.id)
+      .replace(/\{date\}/g, inst ? fmtDateRu(inst.due) : '').replace(/\{amount\}/g, inst ? fmt(inst.amount) : '').replace(/\{days\}/g, String(days));
+  }
+  function remindContext(info) {
+    var inst = info.overdue.length ? info.overdue[0] : info.next;
+    var tplId = info.status === 'overdue' ? 'overdue' : (inst && inst.due === D.payments.today ? 'onDay' : 'manual');
+    var tpl = null;
+    D.payments.reminderTemplates.forEach(function (t) { if (t.id === tplId) tpl = t; });
+    return { inst: inst, tpl: tpl };
+  }
+  function reminderDraftHtml(info) {
+    var ctx = remindContext(info);
+    if (!ctx.tpl || !ctx.inst) return '';
+    var m = mgr(info.deal.managerId);
+    return '<div class="panel remind-preview" id="remind-preview" role="status">' +
+      '<div class="panel-head"><h2>Демо: напоминание не отправлено</h2><span class="panel-sub">' + esc(info.deal.id) + ' · ' + esc(info.deal.client) + '</span></div>' +
+      '<p class="remind-warn"><b>Реальная отправка в Telegram и на e-mail не выполняется.</b> Ниже — шаблон, который был бы отправлен, и данные получателя.</p>' +
+      '<p class="remind-who"><b>Кому:</b> ' + esc(info.deal.client) + ' · <b>Менеджер:</b> ' + esc(m.name) + ' · <b>Каналы:</b> Telegram + E-mail · <b>Платёж:</b> ' + fmtDateRu(ctx.inst.due) + ' · ' + money(ctx.inst.amount) + '</p>' +
+      '<div class="tpl-preview"><p class="tpl-label">Telegram · шаблон «' + esc(ctx.tpl.title) + '»</p><p class="tpl-message">' + esc(fillTemplate(ctx.tpl.telegram, info, ctx.inst)) + '</p>' +
+      '<p class="tpl-label">E-mail · тема: ' + esc(fillTemplate(ctx.tpl.emailSubject, info, ctx.inst)) + '</p><p class="tpl-message tpl-mail-body">' + esc(fillTemplate(ctx.tpl.emailText, info, ctx.inst)) + '</p></div>' +
+      '<div class="mgr-actions"><button type="button" class="btn ghost btn-sm" data-action="close-remind">Закрыть</button></div>' +
+    '</div>';
+  }
+  function remindersBlockHtml() {
+    var R = D.payments.reminderSettings;
+    var journal = D.payments.journal.filter(function (j) { return state.role !== 'manager' || j.managerId === MGR_ROLE; });
+    var html = '<section class="reminders-block" id="reminders">' +
+      '<div class="section-head"><p class="eyebrow">Напоминания</p><h2>Шаблоны, настройки и журнал</h2>' +
+      '<p class="section-lead">Telegram и e-mail: за 3 дня до платежа, в день платежа и при просрочке. Демо-режим: реальная отправка не подключена, кнопка «Напомнить» только показывает шаблон.</p></div>' +
+      '<div class="panel remind-settings"><div class="panel-head"><h2>Настройки напоминаний</h2><span class="panel-sub">демо · включено в примере</span></div>' +
+      '<div class="remind-settings-grid"><div><p class="remind-settings-label">Каналы</p><div class="remind-pills">' + R.channels.map(function (c) { return '<span class="pill">' + esc(c.label) + ' · ' + (c.on ? 'вкл' : 'выкл') + '</span>'; }).join('') + '</div></div>' +
+      '<div><p class="remind-settings-label">Когда отправлять</p><div class="remind-pills">' + R.rules.map(function (c) { return '<span class="pill">' + esc(c.label) + ' · ' + (c.on ? 'вкл' : 'выкл') + '</span>'; }).join('') + '</div></div></div></div>' +
+      '<div class="tpl-grid">' + D.payments.reminderTemplates.map(function (t) {
+        return '<article class="panel tpl-card" data-template="' + t.id + '"><div class="tpl-head"><h3>' + esc(t.title) + '</h3><span class="panel-sub">' + esc(t.when) + '</span></div>' +
+          '<p class="tpl-ch">Telegram + E-mail</p><p class="tpl-message">' + esc(t.telegram) + '</p><p class="tpl-mail"><b>E-mail · тема:</b> ' + esc(t.emailSubject) + '</p></article>';
+      }).join('') + '</div>' +
+      '<div class="panel remind-journal"><div class="panel-head"><h2>Журнал напоминаний</h2><span class="panel-sub">вымышленные демо-записи · ничего не отправлялось</span></div>';
+    if (!journal.length) {
+      html += '<p class="panel-foot">У вас пока нет записей журнала: в демо роль «Менеджер» — Денис Крук, его платежей в примерах нет.</p>';
+    } else {
+      html += '<div class="pay-table-wrap"><table class="table pay-table remind-table" id="remind-journal"><thead><tr><th>Дата</th><th>Канал</th><th>Клиент</th><th>Шаблон</th><th>Статус</th></tr></thead><tbody>' +
+        journal.map(function (j) {
+          var d = dealById(j.dealId), m = mgr(j.managerId);
+          return '<tr><td data-label="Дата">' + esc(j.date + ' ' + j.time) + '</td><td data-label="Канал">' + esc(j.channel) + '</td>' +
+            '<td data-label="Клиент"><b>' + esc(d ? d.client : j.dealId) + '</b><span class="pay-sub">' + esc(j.dealId + ' · ' + (m ? m.name : '')) + '</span></td>' +
+            '<td data-label="Шаблон">' + esc(j.template) + '</td><td data-label="Статус"><span class="pay-sub">' + esc(j.status) + '</span></td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }
+    html += '</div></section>';
+    return html;
+  }
+  function viewPayments() {
+    var isManager = state.role === 'manager';
+    var list = paymentInfos().slice().sort(function (a, b) {
+      var rank = { overdue: 3, soon: 2, in_schedule: 1, paid: 0 };
+      if (rank[b.status] !== rank[a.status]) return rank[b.status] - rank[a.status];
+      if (!a.next) return 1; if (!b.next) return -1;
+      return a.next.days - b.next.days;
+    });
+    var totals = paymentTotals(list);
+    var filter = state.paymentFilter || 'all';
+    var filtered = list.filter(function (p) { return payMatchesFilter(p, filter); });
+    var filters = [['all', 'Все'], ['today', 'Сегодня'], ['week', '7 дней'], ['overdue', 'Просрочено']];
+    var counts = {};
+    filters.forEach(function (f) { counts[f[0]] = list.filter(function (p) { return payMatchesFilter(p, f[0]); }).length; });
+    var title = isManager ? 'Мои платежи' : 'Платежи: ' + list.length + ' ' + plural(list.length, 'договор', 'договора', 'договоров') + ' в стадии «Оплата»';
+    var lead = 'Контроль оплат по договорам: сколько получено, сколько осталось и когда следующий платёж. Статус на ' + fmtDateRu(D.payments.today) +
+      ': «в графике» — следующий платёж дальше 7 дней; «скоро» — в течение 7 дней; «просрочено» — срок прошёл, оплаты нет. Все данные вымышленные.';
+    if (isManager) lead = 'В роли менеджера видны только ваши платежи. ' + lead;
+    var html = viewHead(isManager ? 'Мои платежи · демо' : 'Платежи · контроль оплат', title, lead);
+    html += '<p class="demo-strip">Демо: платежи, графики, шаблоны и журнал напоминаний вымышлены. Реально ничего не отправляется.</p>';
+    html += payKpisHtml(totals, isManager ? 'ваши договоры' : list.length + ' ' + plural(list.length, 'договор', 'договора', 'договоров'));
+    html += '<div class="pay-toolbar"><div class="pay-filters" role="group" aria-label="Фильтр платежей">' +
+      filters.map(function (f) {
+        return '<button type="button" class="chip' + (filter === f[0] ? ' accent' : '') + '" data-action="pay-filter" data-filter="' + f[0] + '" aria-pressed="' + (filter === f[0] ? 'true' : 'false') + '">' + f[1] + ' · ' + counts[f[0]] + '</button>';
+      }).join('') + '</div><p class="panel-sub">Показано: <b>' + filtered.length + '</b> из ' + list.length + '</p></div>';
+    if (!list.length) {
+      html += '<div class="empty"><b>У вас пока нет платежей в демо</b><p>Роль «Менеджер» в демо — Денис Крук. В его сделках нет договоров в стадии «Оплата», поэтому платежей нет. Три примера платежей — у Ирины Мельник и Павла Гриневича.</p><a class="btn ghost btn-sm" href="#/app/deals">Мои сделки</a></div>';
+    } else if (!filtered.length) {
+      html += '<div class="empty"><b>По этому фильтру платежей нет</b><p>Попробуйте другой период или покажите все платежи.</p><button type="button" class="btn ghost btn-sm" data-action="pay-filter" data-filter="all">Показать все</button></div>';
+    } else {
+      if (state.reminderDraftDeal) {
+        var draftInfo = list.filter(function (p) { return p.deal.id === state.reminderDraftDeal; })[0];
+        if (draftInfo) html += reminderDraftHtml(draftInfo);
+      }
+      html += paymentsTableHtml(filtered);
+      html += '<section class="pay-schedules"><div class="panel-head"><h2>Графики платежей</h2><span class="panel-sub">' + filtered.length + ' ' + plural(filtered.length, 'договор', 'договора', 'договоров') + ' · рассрочка и этапы</span></div><div class="sched-grid">' + filtered.map(payScheduleHtml).join('') + '</div></section>';
+    }
+    html += remindersBlockHtml();
+    return html;
+  }
+
   /* ---------- звонки ---------- */
   function callRow(c) {
     var m = mgr(c.managerId);
@@ -478,6 +758,8 @@
     var lead = 'Оценка 0–100, этапы разговора, что хорошо и что исправить. Нажмите на звонок, чтобы открыть разбор.';
     lead += state.role === 'manager' ? ' В демо — 2 ваших звонка из 22 за неделю; в роли менеджера видны только ваши звонки.' : ' В демо — 8 звонков из 116 за неделю.';
     var html = viewHead('Звонки и разбор', title, lead);
+    if (state.role === 'manager') html += durationPanelHtml(total, { extra: false, note: 'по вашим ' + total.length + ' разобранным звонкам', foot: 'По вашим разобранным звонкам; недельная статистика команды менеджеру недоступна.' });
+    else html += durationPanelHtml(total, { extra: true, note: 'по ' + total.length + ' разобранным звонкам · не смешивать с 116 звонками недели' });
     html += '<div class="filter-row">';
     html += '<label class="filter-field"><span>Менеджер</span><select id="filter-manager"' + (state.role === 'manager' ? ' disabled' : '') + '>' +
       '<option value="all">Все менеджеры</option>' +
@@ -713,6 +995,139 @@
     return html;
   }
 
+  /* ---------- длительность звонков, каналы, лента сделки (демо) ---------- */
+  function mmssFloor(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  function durationStats(calls) {
+    var secs = calls.map(function (c) { return c.seconds; }).sort(function (a, b) { return a - b; });
+    var n = secs.length;
+    if (!n) return null;
+    var sum = secs.reduce(function (s, v) { return s + v; }, 0);
+    var avg = sum / n;
+    var median = n % 2 ? secs[(n - 1) / 2] : (secs[n / 2 - 1] + secs[n / 2]) / 2;
+    var bins = [
+      { label: '< 5 мин', count: secs.filter(function (s) { return s < 300; }).length },
+      { label: '5–10 мин', count: secs.filter(function (s) { return s >= 300 && s < 600; }).length },
+      { label: '10–15 мин', count: secs.filter(function (s) { return s >= 600 && s <= 900; }).length },
+      { label: '> 15 мин', count: secs.filter(function (s) { return s > 900; }).length }
+    ];
+    var byMgr = [];
+    D.managers.forEach(function (m) {
+      var own = calls.filter(function (c) { return c.managerId === m.id; });
+      if (!own.length) return;
+      byMgr.push({ manager: m, count: own.length, avg: own.reduce(function (s, c) { return s + c.seconds; }, 0) / own.length });
+    });
+    var short = secs.filter(function (s) { return s < D.channels.shortCallSec; }).length;
+    return { n: n, avg: avg, median: median, min: secs[0], max: secs[n - 1], bins: bins, byMgr: byMgr, short: short, shortPct: short / n };
+  }
+  function dealEvents(id) { return D.dealActivity[id] || []; }
+  function lastContactOf(id) {
+    var last = null;
+    dealEvents(id).forEach(function (ev) {
+      if (!last || (ev.d + ' ' + ev.t) > (last.d + ' ' + last.t)) last = ev;
+    });
+    return last;
+  }
+  function contractDealsCount() { return D.deals.filter(function (d) { return d.stage === 'contract' || d.stage === 'pay'; }).length; }
+  function avgTouchesToDeal() {
+    var ids = D.deals.filter(function (d) { return d.stage === 'contract' || d.stage === 'pay'; });
+    var total = 0;
+    ids.forEach(function (d) { total += dealEvents(d.id).length; });
+    return (total / ids.length).toFixed(1).replace('.', ',');
+  }
+  function durationPanelHtml(calls, opts) {
+    opts = opts || {};
+    var s = durationStats(calls);
+    if (!s) return '';
+    var maxBin = Math.max.apply(null, s.bins.map(function (b) { return b.count; })) || 1;
+    var html = '<section class="panel dur-panel" id="duration-panel">' +
+      '<div class="panel-head"><h2>Длительность звонков</h2><span class="panel-sub">' + esc(opts.note || ('по ' + s.n + ' разобранным звонкам')) + '</span></div>' +
+      '<div class="dur-kpis">' +
+        '<div class="dur-kpi"><span>Средняя</span><b>' + mmssFloor(s.avg) + '</b></div>' +
+        '<div class="dur-kpi"><span>Медиана</span><b>' + mmssFloor(s.median) + '</b></div>' +
+        '<div class="dur-kpi"><span>Минимум</span><b>' + mmssFloor(s.min) + '</b></div>' +
+        '<div class="dur-kpi"><span>Максимум</span><b>' + mmssFloor(s.max) + '</b></div>' +
+      '</div>' +
+      '<div class="dur-grid">' +
+        '<div><p class="dur-label">Распределение по длительности</p><div class="dur-bins">' + s.bins.map(function (b) {
+          return '<div class="dur-bin"><span class="dur-bin-label">' + esc(b.label) + '</span><span class="dur-bin-track"><i style="width:' + (b.count / maxBin * 100).toFixed(1) + '%"></i></span><b>' + b.count + '</b></div>';
+        }).join('') + '</div></div>' +
+        '<div><p class="dur-label">Средняя по менеджерам</p><div class="dur-mgrs">' + s.byMgr.map(function (x) {
+          return '<div class="dur-mgr"><span>' + esc(x.manager.name) + '</span><b>' + mmssFloor(x.avg) + '</b></div>';
+        }).join('') + '</div></div>' +
+      '</div>';
+    if (opts.extra) {
+      var missed = D.channels.missedCalls, noNext = D.lost.noNextCalls, totalCalls = D.funnel[0].count;
+      html += '<div class="dur-extra">' +
+        '<span><b>Короткие звонки (&lt; 3 мин):</b> ' + s.short + ' из ' + s.n + ' (' + pct(s.shortPct) + ')</span>' +
+        '<span><b>Недозвоны за неделю:</b> ' + missed + ' из ' + totalCalls + ' (' + pct(missed / totalCalls) + ') · демо</span>' +
+        '<span><b>Без следующего шага:</b> ' + noNext + ' из ' + totalCalls + ' (' + pct(noNext / totalCalls) + ')</span>' +
+        '<span><b>Касаний до договора:</b> ' + avgTouchesToDeal() + ' · по ' + contractDealsCount() + ' сделкам</span>' +
+      '</div>';
+    }
+    html += '<p class="panel-foot">' + esc(opts.foot || 'Считается по разобранным звонкам в демо; это не недельный KPI 116 звонков.') + '</p></section>';
+    return html;
+  }
+  function staleDeals() {
+    var today = D.payments.today;
+    return D.deals.map(function (d) {
+      var last = lastContactOf(d.id);
+      return { deal: d, last: last, days: last ? daysBetween(last.d, today) : null };
+    }).filter(function (x) { return x.days !== null && x.days > 7; }).sort(function (a, b) { return b.days - a.days; });
+  }
+  function channelsPanelHtml() {
+    var W = D.channels.week;
+    var maxCount = Math.max.apply(null, W.map(function (c) { return c.count; }));
+    var stale = staleDeals();
+    var html = '<section class="panel channels-panel" id="channels-panel">' +
+      '<div class="panel-head"><h2>Каналы коммуникации</h2><span class="panel-sub">за неделю ' + esc(D.channels.weekLabel) + ' · демо</span></div>' +
+      '<div class="channel-list">' + W.map(function (c) {
+        return '<div class="channel-row"><div class="channel-top"><span>' + esc(c.label) + '</span><b>' + c.count + '</b></div><div class="channel-track"><i style="width:' + (c.count / maxCount * 100).toFixed(1) + '%"></i></div><p class="channel-note">' + esc(c.note) + '</p></div>';
+      }).join('') + '</div>' +
+      '<div class="channels-stale"><h3>Нет контакта &gt; 7 дней <span class="panel-sub">' + stale.length + ' ' + plural(stale.length, 'сделка', 'сделки', 'сделок') + '</span></h3>' +
+      (stale.length ? '<ul class="stale-list">' + stale.map(function (x) {
+        var m = mgr(x.deal.managerId);
+        return '<li><a href="#/app/deals/' + x.deal.id + '"><b>' + esc(x.deal.client) + '</b><span>' + esc(x.deal.id + ' · ' + m.name) + '</span></a><span class="stale-days">' + x.days + ' ' + plural(x.days, 'день', 'дня', 'дней') + ' без контакта</span></li>';
+      }).join('') + '</ul>' : '<p class="panel-foot">Таких сделок нет.</p>') +
+      '</div>' +
+      '<p class="panel-foot">Звонки — 116 за неделю (как в KPI). Сообщения, E-mail, встречи и КП — вымышленные демо-счётчики. Последний контакт считается по ленте событий сделки.</p>' +
+    '</section>';
+    return html;
+  }
+  function viewDealCard(id) {
+    var d = dealById(id);
+    if (!d) return '<div class="empty"><b>Сделка не найдена</b><p>Возможно, ссылка устарела. Вернитесь к списку сделок.</p><a class="btn ghost btn-sm" href="#/app/deals">Все сделки</a></div>';
+    if (state.role === 'manager' && d.managerId !== MGR_ROLE) return '<div class="empty"><b>Это чужая сделка</b><p>В роли менеджера видны только ваши сделки.</p><a class="btn ghost btn-sm" href="#/app/deals">Мои сделки</a></div>';
+    var m = mgr(d.managerId);
+    var st = null;
+    D.dealStages.forEach(function (x) { if (x.id === d.stage) st = x; });
+    var last = lastContactOf(d.id);
+    var staleDays = last ? daysBetween(last.d, D.payments.today) : null;
+    var events = dealEvents(d.id);
+    var pay = null;
+    D.payments.deals.forEach(function (pd) { if (pd.dealId === d.id) pay = paymentInfo(pd); });
+    var html = '<a class="back-link" href="#/app/deals">← Все сделки</a>';
+    html += '<div class="view-head"><div class="view-head-copy"><p class="eyebrow">Карточка сделки · ' + esc(d.id) + ' · этап «' + esc(st ? st.label : d.stage) + '»</p><h1>' + esc(d.client) + '</h1><p class="lead">' + esc(d.title) + ' · менеджер ' + esc(m.name) + '</p></div>' +
+      '<div class="call-score-wrap">' + (pay ? payStatusChip(pay.status) : '<span class="risk-chip risk-' + d.risk + '"><i></i>' + RISK[d.risk] + ' риск</span>') + '</div></div>';
+    html += '<section class="panel deal-facts"><div class="deal-facts-grid">' +
+      '<div><span>Сумма договора</span><b>' + money(d.amount) + '</b></div>' +
+      '<div><span>Следующий шаг</span><b>' + esc(d.nextStep) + '</b></div>' +
+      '<div><span>Последний контакт</span><b>' + (last ? fmtDateRu(last.d) + ' · ' + esc(last.channel) : '—') + '</b>' + (staleDays !== null && staleDays > 7 ? '<em class="deal-stale">' + staleDays + ' ' + plural(staleDays, 'день', 'дня', 'дней') + ' без контакта</em>' : '') + '</div>' +
+      '<div><span>Риск</span><b>' + RISK[d.risk] + ' · ' + esc(d.riskNote) + '</b></div>' +
+      (pay ? '<div><span>Оплачено</span><b>' + money(pay.paidTotal) + ' · ' + pct(pay.paidPct) + '</b></div><div><span>Остаток</span><b>' + money(pay.remain) + '</b></div>' : '') +
+    '</div>' + (pay ? '<div class="mgr-actions"><a class="btn ghost btn-sm" href="#/app/payments">Открыть платёж →</a></div>' : '') + '</section>';
+    html += '<section class="panel"><div class="panel-head"><h2>Лента событий по каналам</h2><span class="panel-sub">' + events.length + ' событий · вымышленные демо-данные</span></div><ol class="deal-feed">';
+    events.forEach(function (ev) {
+      html += '<li class="feed-item feed-' + ev.type + '"><div class="feed-meta"><span class="feed-channel">' + esc(ev.channel) + '</span><time>' + fmtDateShort(ev.d) + ' · ' + esc(ev.t) + '</time></div><p class="feed-title">' + esc(ev.title) + '</p><p class="feed-text">' + esc(ev.text) + '</p></li>';
+    });
+    html += '<li class="feed-item feed-task"><div class="feed-meta"><span class="feed-channel">Следующий шаг</span><time>план</time></div><p class="feed-title">' + esc(d.nextStep) + '</p><p class="feed-text">Ответственный: ' + esc(m.name) + '. Риск: ' + RISK[d.risk].toLowerCase() + ' — ' + esc(d.riskNote) + '.</p></li>';
+    html += '</ol><p class="panel-foot">Источник — вымышленная демо-лента событий. В пилоте звонки, переписка и встречи подключаются из Битрикс24, телефонии и мессенджеров.</p></section>';
+    return html;
+  }
+
   /* ---------- сделки ---------- */
   function viewDeals() {
     var isMgr = state.role === 'manager';
@@ -728,11 +1143,14 @@
       html += '<div class="board-col"><div class="board-col-head"><h2>' + esc(st.label) + '</h2><span>' + cards.length + ' · ' + fmt(sum) + ' BYN</span></div><div class="board-cards">';
       cards.forEach(function (d) {
         var m = mgr(d.managerId);
-        html += '<article class="deal-card risk-' + d.risk + '"><div class="deal-top"><span class="deal-id">' + d.id + '</span><span class="risk-chip"><i></i>' + RISK[d.risk] + '</span></div>' +
+        var last = lastContactOf(d.id);
+        var stale = last ? daysBetween(last.d, D.payments.today) > 7 : false;
+        html += '<a class="deal-card deal-link risk-' + d.risk + '" href="#/app/deals/' + d.id + '"><div class="deal-top"><span class="deal-id">' + d.id + '</span><span class="risk-chip"><i></i>' + RISK[d.risk] + '</span></div>' +
           '<h3>' + esc(d.title) + '</h3><p class="deal-client">' + esc(d.client) + '</p><p class="deal-amount">' + money(d.amount) + '</p>' +
           '<p class="deal-mgr">' + esc(m.name) + '</p>' +
           '<p class="deal-next"><span>Следующий шаг</span>' + esc(d.nextStep) + '</p>' +
-          '<p class="deal-risk">' + esc(d.riskNote) + '</p></article>';
+          (last ? '<p class="deal-last' + (stale ? ' is-stale' : '') + '">Контакт: ' + fmtDateShort(last.d) + ' · ' + esc(last.channel) + (stale ? ' · ' + daysBetween(last.d, D.payments.today) + ' дн. без связи' : '') + '</p>' : '') +
+          '<p class="deal-risk">' + esc(d.riskNote) + '</p><span class="deal-open">Карточка и лента событий →</span></a>';
       });
       if (!cards.length) html += '<div class="board-empty">Нет сделок на этом этапе</div>';
       html += '</div></div>';
@@ -946,6 +1364,15 @@
     if (action === 'toggle-menu') { if (sidebarEl.classList.contains('open')) closeMenu(); else openMenu(); return; }
     if (action === 'close-menu') { closeMenu(); return; }
     if (action === 'reset-filters') { state.filterManager = 'all'; state.filterScore = 'all'; rerender(); return; }
+    if (action === 'pay-filter') { state.paymentFilter = t.getAttribute('data-filter'); rerender(); return; }
+    if (action === 'remind') {
+      state.reminderDraftDeal = t.getAttribute('data-deal');
+      rerender();
+      var previewEl = document.getElementById('remind-preview');
+      if (previewEl && previewEl.scrollIntoView) previewEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    if (action === 'close-remind') { state.reminderDraftDeal = null; rerender(); return; }
     if (action === 'toggle-play') { var c = callById(t.getAttribute('data-call')); if (c) togglePlayer(c); return; }
     if (action === 'rate-select') { state.ratingId = t.getAttribute('data-id'); save(); rerender(); return; }
     if (action === 'show-manager-calls') {

@@ -880,6 +880,190 @@ body.menu-open .menu-btn span:nth-child(3) { transform: translateY(-6.75px) rota
   .btn, .seg-btn, .chip, .answer, .choice, .mgr-card, .call-row, .side-link, .tline, .sidebar, .menu-btn span, .toast { transition: none; }
 }
 
+/* ---------- длительность звонков, каналы, лента сделки ---------- */
+.dur-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--hair); border: 1px solid var(--hair); margin-bottom: 16px; }
+.dur-kpi { background: var(--surface); padding: 10px 12px; display: grid; gap: 2px; }
+.dur-kpi span { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.dur-kpi b { font-family: var(--display); font-size: 24px; font-weight: 400; line-height: 1.15; }
+.dur-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.dur-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 8px; }
+.dur-bins { display: grid; gap: 8px; }
+.dur-bin { display: grid; grid-template-columns: 86px minmax(0, 1fr) 20px; gap: 8px; align-items: center; font-size: 12px; }
+.dur-bin-label { white-space: nowrap; }
+.dur-bin-track { height: 6px; background: var(--surface-2); border-radius: 1px; overflow: hidden; }
+.dur-bin-track i { display: block; height: 100%; background: var(--accent); }
+.dur-bin b { font-weight: 500; text-align: right; }
+.dur-mgrs { display: grid; gap: 0; }
+.dur-mgr { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; padding: 7px 0; border-top: 1px solid var(--hair); font-size: 13px; line-height: 1.4; }
+.dur-mgr:first-child { border-top: 0; }
+.dur-mgr b { font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dur-extra { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--hair); font-size: 12px; line-height: 1.5; color: var(--ink-2); }
+.dur-extra b { font-weight: 500; color: var(--ink); }
+.dur-panel .panel-foot { margin-top: 10px; }
+.channel-list { display: grid; gap: 10px; }
+.channel-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; font-size: 13px; line-height: 1.4; }
+.channel-top b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.channel-track { height: 6px; background: var(--surface-2); border-radius: 1px; overflow: hidden; margin-top: 4px; }
+.channel-track i { display: block; height: 100%; background: var(--accent); }
+.channel-note { font-size: 11px; line-height: 1.4; color: var(--muted); margin-top: 3px; }
+.channels-stale { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--hair); }
+.channels-stale h3 { font-size: 14px; font-weight: 500; line-height: 1.35; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.stale-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.stale-list li { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; padding: 8px 10px; border: 1px solid rgba(179, 38, 30, 0.25); background: var(--bad-soft); border-radius: var(--radius); font-size: 12px; line-height: 1.4; }
+.stale-list a { display: grid; gap: 2px; text-decoration: none; color: var(--ink); }
+.stale-list a b { font-weight: 500; font-size: 13px; }
+.stale-list a span { color: var(--muted); font-size: 11px; }
+.stale-list a:hover b { color: var(--accent); }
+.stale-days { color: var(--bad); font-size: 11px; white-space: nowrap; }
+.deal-link { text-decoration: none; color: inherit; transition: border-color 200ms var(--ease), transform 150ms var(--ease); }
+.deal-link:hover { border-color: var(--hair-strong); }
+.deal-link:active { transform: translateY(1px); }
+.deal-last { font-size: 11px; line-height: 1.4; color: var(--muted); margin-top: 4px; }
+.deal-last.is-stale { color: var(--bad); }
+.deal-open { display: block; font-size: 11px; line-height: 1.4; color: var(--accent-dark); margin-top: 6px; }
+.deal-facts { margin-bottom: 16px; }
+.deal-facts-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 24px; }
+.deal-facts-grid > div { display: grid; gap: 2px; min-width: 0; }
+.deal-facts-grid span { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.deal-facts-grid b { font-size: 14px; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
+.deal-stale { font-style: normal; font-size: 11px; color: var(--bad); margin-top: 2px; }
+.deal-feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.feed-item { position: relative; padding: 0 0 16px 22px; border-left: 1px solid var(--hair-strong); margin-left: 5px; }
+.feed-item:last-child { padding-bottom: 0; border-left-color: transparent; }
+.feed-item::before { content: ""; position: absolute; left: -5px; top: 4px; width: 9px; height: 9px; border-radius: 999px; background: var(--accent); border: 2px solid var(--surface); box-sizing: content-box; }
+.feed-message::before { background: var(--ok); }
+.feed-email::before { background: var(--warn); }
+.feed-meeting::before { background: var(--ink-2); }
+.feed-kp::before { background: var(--accent-dark); }
+.feed-task::before { display: none; }
+.feed-meta { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.feed-channel { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent-dark); }
+.feed-meta time { font-size: 11px; color: var(--muted); }
+.feed-title { font-size: 14px; font-weight: 500; line-height: 1.4; margin-top: 2px; }
+.feed-text { font-size: 13px; line-height: 1.5; color: var(--ink-2); margin-top: 2px; max-width: 72ch; }
+.feed-task { padding-top: 12px; border-top: 1px solid var(--hair); border-left: 0; margin-left: 0; padding-left: 0; }
+.feed-task .feed-title { color: var(--accent-dark); }
+@media (max-width: 900px) {
+  .dur-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .deal-facts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .dur-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dur-kpi b { font-size: 22px; }
+  .deal-facts-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- оплаты и рассрочка, напоминания ---------- */
+.pay-panel { margin-bottom: 16px; }
+.pay-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.pay-kpi { background: var(--bg); border: 1px solid var(--hair); border-radius: var(--radius); padding: 14px 16px; min-width: 0; }
+.pay-kpi-bad { border-color: rgba(179, 38, 30, 0.35); background: var(--bad-soft); }
+.pay-kpi-value { font-family: var(--display); font-size: clamp(22px, 2.1vw, 28px); line-height: 1.15; font-weight: 400; margin-top: 6px; overflow-wrap: anywhere; }
+.pay-kpi .kpi-note { margin-top: 4px; }
+.pay-owner-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 24px; align-items: start; }
+.pay-chart h3, .pay-overdue h3 { font-size: 15px; font-weight: 500; line-height: 1.35; }
+.pay-chart-sub { font-size: 12px; color: var(--muted); margin-top: 2px; margin-bottom: 8px; line-height: 1.4; }
+.overdue-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+.overdue-list li { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border: 1px solid rgba(179, 38, 30, 0.3); background: var(--bad-soft); border-radius: var(--radius); }
+.overdue-who { display: grid; gap: 2px; min-width: 0; }
+.overdue-who b { font-size: 14px; font-weight: 500; }
+.overdue-who span { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.overdue-meta { display: grid; gap: 2px; text-align: right; justify-items: end; }
+.overdue-meta b { font-family: var(--display); font-size: 20px; font-weight: 400; }
+.overdue-meta span { font-size: 11px; color: var(--ink-2); line-height: 1.4; }
+.pay-panel-foot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+.pay-table-wrap { overflow-x: auto; border: 1px solid var(--hair); border-radius: var(--radius); background: var(--surface); }
+.pay-table { width: 100%; min-width: 1020px; border-collapse: collapse; font-size: 13px; line-height: 1.45; }
+.pay-table th { text-align: left; font-weight: 500; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--hair-strong); white-space: nowrap; }
+.pay-table td { padding: 12px 12px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+.pay-table tbody tr:last-child td { border-bottom: 0; }
+.pay-table td b { font-weight: 500; }
+.pay-sub { display: block; margin-top: 2px; font-size: 11px; line-height: 1.4; color: var(--muted); }
+.pay-pct { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.pay-bar { display: block; height: 4px; background: var(--surface-2); border-radius: 1px; margin-top: 6px; overflow: hidden; max-width: 120px; }
+.pay-bar i { display: block; height: 100%; background: var(--accent); }
+.pay-status { display: inline-block; font-size: 11px; line-height: 1.3; padding: 3px 7px; border-radius: var(--radius); border: 1px solid var(--hair-strong); white-space: nowrap; }
+.pay-status.in_schedule, .pay-status.paid { color: var(--ok); border-color: rgba(63, 107, 74, 0.45); background: var(--ok-soft); }
+.pay-status.soon { color: var(--warn); border-color: rgba(138, 106, 26, 0.45); background: var(--warn-soft); }
+.pay-status.overdue { color: var(--bad); border-color: rgba(179, 38, 30, 0.4); background: var(--bad-soft); }
+.pay-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.pay-filters { display: flex; gap: 8px; flex-wrap: wrap; }
+.pay-toolbar .panel-sub b { color: var(--ink); font-weight: 500; }
+.pay-schedules { margin-top: 20px; }
+.pay-schedules > .panel-head { margin-bottom: 12px; }
+.pay-schedules .panel-head h2 { font-size: 17px; font-weight: 500; line-height: 1.3; }
+.sched-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.schedule-card { padding: 16px; }
+.sched-head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+.sched-head h3 { font-size: 15px; font-weight: 500; line-height: 1.35; }
+.sched-type { font-size: 11px; color: var(--accent-dark); background: var(--accent-soft); border: 1px solid rgba(154, 59, 18, 0.25); border-radius: var(--radius); padding: 2px 6px; white-space: nowrap; }
+.sched-note { font-size: 12px; line-height: 1.45; color: var(--muted); margin-top: 6px; }
+.sched-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; }
+.sched-row { display: grid; grid-template-columns: 86px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 7px 0; border-top: 1px solid var(--hair); font-size: 12px; line-height: 1.4; }
+.sched-row.paid { color: var(--muted); }
+.sched-row.paid .sched-state { color: var(--ok); }
+.sched-row.overdue .sched-state { color: var(--bad); font-weight: 500; }
+.sched-row.today .sched-state, .sched-row.next .sched-state { color: var(--accent-dark); font-weight: 500; }
+.sched-amount { font-variant-numeric: tabular-nums; }
+.sched-state { text-align: right; font-size: 11px; white-space: nowrap; }
+.sched-total { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--hair-strong); font-size: 11px; color: var(--muted); }
+.remind-preview { margin-bottom: 16px; border-color: var(--accent); }
+.remind-warn { font-size: 13px; line-height: 1.5; color: var(--accent-dark); margin-bottom: 8px; }
+.remind-who { font-size: 12px; line-height: 1.5; color: var(--ink-2); margin-bottom: 12px; }
+.tpl-preview { background: var(--bg); border: 1px solid var(--hair); border-radius: var(--radius); padding: 12px 14px; display: grid; gap: 4px; }
+.tpl-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-top: 8px; }
+.tpl-label:first-child { margin-top: 0; }
+.tpl-message { font-size: 14px; line-height: 1.5; color: var(--ink); white-space: pre-line; }
+.reminders-block { margin-top: 32px; display: grid; gap: 16px; }
+.section-head .eyebrow { margin-bottom: 8px; }
+.section-head h2 { font-family: var(--display); font-size: clamp(24px, 2.6vw, 32px); line-height: 1.15; font-weight: 400; }
+.section-lead { margin-top: 8px; font-size: 14px; line-height: 1.55; color: var(--ink-2); max-width: 760px; }
+.remind-settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+.remind-settings-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px; }
+.remind-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { font-size: 12px; line-height: 1.35; padding: 4px 8px; border: 1px solid var(--hair-strong); border-radius: var(--radius); background: var(--bg); color: var(--ink-2); }
+.tpl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tpl-card { padding: 16px; }
+.tpl-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; margin-bottom: 6px; }
+.tpl-head h3 { font-size: 15px; font-weight: 500; line-height: 1.35; }
+.tpl-ch { font-size: 11px; line-height: 1.4; color: var(--accent-dark); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+.tpl-card .tpl-message { font-size: 12px; line-height: 1.5; color: var(--ink-2); }
+.tpl-mail { margin-top: 8px; font-size: 12px; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
+.tpl-mail b { color: var(--ink-2); font-weight: 500; }
+.remind-journal .pay-table { min-width: 780px; }
+
+@media (max-width: 1000px) {
+  .pay-owner-grid { grid-template-columns: minmax(0, 1fr); }
+  .sched-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .pay-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tpl-grid { grid-template-columns: minmax(0, 1fr); }
+  .remind-settings-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .pay-table-wrap { border: 0; background: transparent; overflow-x: visible; }
+  .pay-table { min-width: 0; display: block; }
+  .pay-table thead { display: none; }
+  .pay-table tbody { display: block; }
+  .pay-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; padding: 12px; margin-bottom: 10px; border: 1px solid var(--hair); border-radius: var(--radius); background: var(--surface); }
+  .pay-table td { display: block; padding: 0; border: 0; font-size: 13px; min-width: 0; }
+  .pay-table td::before { content: attr(data-label); display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 2px; }
+  .pay-table td:first-child { grid-column: 1 / -1; }
+  .pay-table td[data-label="Действие"] { grid-column: 1 / -1; }
+  .pay-table td[data-label="Действие"] .btn { width: 100%; }
+  .pay-table tbody tr:last-child td { border: 0; }
+  .remind-table td[data-label="Клиент"], .remind-table td[data-label="Шаблон"] { grid-column: 1 / -1; }
+  .remind-journal .pay-table { min-width: 0; }
+}
+@media (max-width: 620px) {
+  .pay-kpis { gap: 8px; }
+  .pay-kpi { padding: 10px 12px; }
+  .pay-kpi-value { font-size: 21px; }
+  .overdue-meta { text-align: left; justify-items: start; }
+  .tpl-card { padding: 12px; }
+}
+
 /* ============================================================
    ПЕЧАТЬ: только отчёт
    ============================================================ */

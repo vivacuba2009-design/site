@@ -996,10 +996,6 @@
       if (cnt) cnt.textContent = checkedCount() + ' из ' + D.checklist.length;
       return;
     }
-    if (t.id === 'lead-file') {
-      var nameEl = document.getElementById('lead-file-name');
-      if (nameEl) nameEl.textContent = t.files && t.files[0] ? 'Выбран файл: ' + t.files[0].name + ' (не загружается)' : '';
-    }
   });
 
   document.addEventListener('input', function (e) {
@@ -1008,14 +1004,6 @@
       state.estimate.km = t.value === '' ? '' : Math.max(0, Math.min(300, Number(t.value) || 0));
       refreshEstimate();
       return;
-    }
-    if (t.closest && t.closest('#lead-form')) {
-      var field = t.closest('.field');
-      if (field) {
-        field.classList.remove('has-error');
-        var err = field.querySelector('.field-err');
-        if (err) err.textContent = '';
-      }
     }
   });
 
@@ -1030,53 +1018,6 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { if (sidebarEl.classList.contains('open')) closeMenu(); }
   });
-
-  document.addEventListener('submit', function (e) {
-    if (e.target && e.target.id === 'lead-form') { e.preventDefault(); handleLeadSubmit(e.target); }
-  });
-
-  /* ---------- форма «Разобрать мой звонок» (демо) ---------- */
-  function setFieldError(field, errEl, msg) {
-    if (!field) return;
-    field.classList.toggle('has-error', !!msg);
-    if (errEl) errEl.textContent = msg || '';
-  }
-  function handleLeadSubmit(form) {
-    var nameEl = document.getElementById('lead-name');
-    var contactEl = document.getElementById('lead-contact');
-    var linkEl = document.getElementById('lead-link');
-    var fileEl = document.getElementById('lead-file');
-    var name = (nameEl.value || '').trim();
-    var contact = (contactEl.value || '').trim();
-    var link = (linkEl.value || '').trim();
-    var fileName = fileEl.files && fileEl.files[0] ? fileEl.files[0].name : '';
-    var errors = {};
-    if (name.length < 2) errors.name = 'Укажите имя — хотя бы две буквы.';
-    var contactOk = /^[+\d][\d\s()\-]{6,}$/.test(contact) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact) || /^@?[a-zA-Z0-9_]{4,}$/.test(contact);
-    if (!contactOk) errors.contact = 'Укажите телефон, e-mail или @username в Telegram.';
-    if (link && !/^https?:\/\/\S+$/i.test(link)) errors.link = 'Ссылка должна начинаться с http:// или https://';
-    setFieldError(nameEl.closest('.field'), document.getElementById('lead-name-err'), errors.name);
-    setFieldError(contactEl.closest('.field'), document.getElementById('lead-contact-err'), errors.contact);
-    setFieldError(linkEl.closest('.field'), document.getElementById('lead-link-err'), errors.link);
-    var result = document.getElementById('lead-result');
-    if (Object.keys(errors).length) {
-      if (result) { result.hidden = true; result.innerHTML = ''; }
-      var first = errors.name ? nameEl : errors.contact ? contactEl : linkEl;
-      if (first && first.focus) first.focus();
-      return;
-    }
-    var lines = ['Имя: ' + name, 'Контакт: ' + contact, 'Ссылка на запись: ' + (link || 'не указана'), 'Файл: ' + (fileName || 'не указан')];
-    var subject = 'Заявка с демо-страницы «ИИ-отдел продаж»';
-    var mailto = 'mailto:' + META.mail + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n') + '\n\nЭто демо-страница synaps.bond.');
-    result.innerHTML = '<div class="lead-result-inner"><p class="eyebrow">Черновик готов</p><h3>Демо: заявка не отправлена</h3>' +
-      '<p>Поля проверены, но ничего не ушло и не сохранилось. Чтобы отправить по-настоящему, напишите в Telegram или откройте письмо — его отправите вы сами.</p>' +
-      '<ul class="lead-summary">' + lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
-      '<div class="lead-result-actions"><a class="btn" href="' + esc(META.tg) + '" target="_blank" rel="noopener">Написать в Telegram</a>' +
-      '<a class="btn ghost" href="' + esc(mailto) + '">Открыть письмо с заявкой</a></div>' +
-      '<p class="lead-result-note">Telegram откроется в новой вкладке. Письмо откроется в вашем почтовом клиенте и само не отправится. Данные из формы никуда не передаются.</p></div>';
-    result.hidden = false;
-    if (result.scrollIntoView) result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }
 
   /* ---------- обложка: появление секций и слоган ---------- */
   function initLanding() {

@@ -417,3 +417,14 @@ footer .contacts a[href^="tel:"] { white-space: nowrap; }
 @media (max-width: 900px) {
   .shots { grid-template-columns: 1fr; gap: var(--space-4); }
 }
+
+/* ---------- цифры под экранами демо ---------- */
+.numbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); margin-top: var(--space-6); padding-top: var(--space-6); border-top: 1px solid var(--hair); }
+.number .num { font-family: var(--display); font-size: var(--text-h2); line-height: 1.1; letter-spacing: -0.015em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.number .num small { font-family: var(--body); font-size: var(--text-ui); color: var(--muted); letter-spacing: 0; }
+.number p { margin: 8px 0 0; color: var(--ink-2); font-size: var(--text-ui); line-height: 1.45; max-width: 34ch; }
+.numbers-note { margin: var(--space-5) 0 0; color: var(--muted); font-size: var(--text-caption); line-height: 1.5; max-width: 70ch; }
+@media (max-width: 900px) {
+  .numbers { grid-template-columns: 1fr; gap: var(--space-4); }
+  .number p { max-width: none; }
+}

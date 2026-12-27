@@ -17,6 +17,7 @@
   /* шкала отступов: 4/8/12/16/24/32/48/64/88 */
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
   --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px; --space-9: 88px;
+  --section-pad: 56px;
 
   /* шкала типографики: 5 ступеней текста + 3 дисплейных */
   --text-display: clamp(36px, 5.2vw, 62px);
@@ -160,7 +161,7 @@ summary:focus-visible, .back-link:focus-visible {
 }
 
 /* ---------- sections ---------- */
-section.block { padding: var(--space-9) 0; }
+section.block { padding: var(--section-pad) 0; }
 section.block#demo { padding-top: 56px; }
 section.block > .wrap > h2 {
   font-family: var(--display);
@@ -407,3 +408,12 @@ footer .contacts a[href^="tel:"] { white-space: nowrap; }
 .actions-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 24px; }
 .footer-links { display: flex; flex-wrap: wrap; gap: 8px 16px; max-width: 600px; }
 .footer-links a { margin-right: 0; }
+
+/* ---------- доказательства: реальные экраны демо ---------- */
+.shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); margin-top: var(--space-6); }
+.shot { margin: 0; border: 1px solid var(--hair); background: var(--surface); display: flex; flex-direction: column; }
+.shot img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top center; border-bottom: 1px solid var(--hair); }
+.shot figcaption { padding: 12px 14px; font-size: var(--text-caption); line-height: 1.45; color: var(--ink-2); }
+@media (max-width: 900px) {
+  .shots { grid-template-columns: 1fr; gap: var(--space-4); }
+}

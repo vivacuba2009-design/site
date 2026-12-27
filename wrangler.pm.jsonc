@@ -1,0 +1,17 @@
+{
+  // Демо «Проектный контур»: отдельный воркер и поддомен pm.synaps.bond.
+  // Ассеты — из ./pm (копия public/pm ветки «Синапс — демо-кабинет»).
+  // Деплой: npx wrangler deploy --config wrangler.pm.jsonc  (из папки site).
+  "name": "synaps-pm",
+  "main": "src/pm.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "assets": {
+    "directory": "./pm",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "pm.synaps.bond", "custom_domain": true }
+  ]
+}

@@ -61,3 +61,17 @@ npx wrangler deploy --config wrangler.rop.jsonc
 ```
 
 Основной сайт по-прежнему деплоится коммитом+push в `main` (или `npx wrangler deploy` из `site`).
+
+## Демо «Проектный контур» — pm.synaps.bond
+
+Отдельный воркер **`synaps-pm`** (конфиг `wrangler.pm.jsonc`, скрипт `src/pm.js`) отдаёт только статику из папки `pm/`. Это копия прототипа из ветки «Синапс — демо-кабинет» (`public/pm`): обложка и 9 разделов о вымышленной инжиниринговой компании «ПромВектор». Данные вымышленные, реальные данные Систехпрома не используются. Свои шрифты лежат в `pm/fonts/`.
+
+- Поддомен `pm.synaps.bond` — кастомный домен воркера `synaps-pm` (DNS `AAAA 100::`, proxied; прописан в `routes` конфига).
+- На основном `synaps.bond` ссылки на это демо пока нет — карточку/пункт меню нужно добавить ветке сайта.
+- Деплой только воркера (из `site`, нужен `CLOUDFLARE_API_TOKEN`):
+
+```powershell
+npx wrangler deploy --config wrangler.pm.jsonc --no-bundle
+```
+
+Демо закрыто `noindex, nofollow`; в `sitemap` не добавлялось. Основной `site` и `/sales` → `rop` не затронуты.

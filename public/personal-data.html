@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Персональные данные: документы, сроки и проверка | Синапс</title>
-<meta name="description" content="Кабинет ведения персональных данных: реестр процессов, комплект документов, сроки хранения, трансграничная передача и проверка знаний. Бесплатный разбор вашей политики.">
-<meta property="og:title" content="Персональные данные: порядок, который держится сам | Синапс">
-<meta property="og:description" content="Реестр, документы, сроки и напоминания. Данные людей не храним — только ваши процессы и документы.">
+<title>Персональные данные: соберите набор документов — Синапс</title>
+<meta name="description" content="Отметьте, что у вас есть, — увидите набор документов и цену. Политика, реестр, обучение и другие документы под вашу компанию. База — 300 BYN.">
+<meta property="og:title" content="Персональные данные: соберите набор документов | Синапс">
+<meta property="og:description" content="Отметьте, что у вас есть, — увидите набор документов и цену.">
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://synaps.bond/personal-data">
 <meta property="og:url" content="https://synaps.bond/personal-data">
@@ -18,10 +18,138 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<style>
+
+:root{
+  --bg:#F7F6F3; --surface:#FFFDF8; --surface-2:#EFEEE9; --ink:#16161A; --ink-2:#35353C;
+  --muted:#62615A; --hair:#DFDDD6; --hair-strong:#C9C7BF; --accent:#9A3B12; --accent-dark:#7E2F0C; --accent-soft:rgba(154,59,18,.07);
+  --radius:2px; --display:'Playfair Display',Georgia,serif; --body:'Onest',-apple-system,system-ui,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+header{padding:40px 0 8px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:500}
+.brand b{font-family:var(--display);font-weight:500;font-size:20px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(30px,4vw,44px);line-height:1.1;margin:24px 0 10px}
+.lede{color:var(--muted);font-size:18px;max-width:760px;margin:0}
+.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:start;padding:28px 0 40px}
+@media(max-width:980px){.layout{grid-template-columns:1fr}}
+h2{font-family:var(--display);font-weight:400;font-size:26px;margin:0 0 14px}
+h3.grp{font-family:var(--body);font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:22px 0 10px;font-weight:600}
+.tiles-block{padding:8px 0 8px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;grid-auto-rows:1fr}
+@media(max-width:900px){.tiles{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.tiles{grid-template-columns:1fr}}
+.tile{display:flex;align-items:flex-start;gap:12px;height:100%;overflow-wrap:anywhere;text-align:left;background:var(--surface);border:1px solid var(--hair);border-radius:var(--radius);padding:14px 16px;cursor:pointer;font:inherit;color:inherit;transition:border-color .15s,background .15s}
+.tile:hover{border-color:var(--hair-strong)}
+.tile .dot{flex:none;width:22px;height:22px;border:1.5px solid var(--hair-strong);border-radius:50%;margin-top:2px;display:grid;place-items:center;transition:all .15s}
+.tile .dot svg{opacity:0;transform:scale(.6);transition:all .15s}
+.tile.on{border-color:var(--accent);background:var(--accent-soft)}
+.tile.on .dot{border-color:var(--accent);background:var(--accent)}
+.tile.on .dot svg{opacity:1;transform:scale(1)}
+.tile .t{display:block;font-weight:500}
+.tile .s{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.hint{margin-top:14px;color:var(--muted);font-size:14px}
+.steps{margin-top:8px;display:grid;grid-template-columns:1fr;gap:12px}
+.step{background:var(--surface);border:1px solid var(--hair);border-radius:var(--radius);padding:18px}
+.step .n{font-family:var(--display);font-size:28px;color:var(--accent);line-height:1}
+.step h3{font-family:var(--body);font-size:17px;font-weight:600;margin:8px 0 4px}
+.step p{margin:0;color:var(--muted);font-size:15px}
+.panel{position:sticky;top:24px;background:var(--surface);border:1px solid var(--hair);border-radius:var(--radius);padding:24px;max-height:calc(100vh - 48px);overflow:auto}
+.count{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.sum{font-family:var(--display);font-size:40px;margin:6px 0 2px}
+.sum small{font-family:var(--body);font-size:15px;color:var(--muted)}
+ul.docs{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:4px}
+ul.docs li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed var(--hair);font-size:14px}
+ul.docs li:last-child{border-bottom:0}
+ul.docs li .p{color:var(--muted);white-space:nowrap;font-size:12px}
+ul.docs li.base .p{color:var(--hair-strong)}
+ul.docs li.extra{font-weight:500}
+.badge{display:inline-block;font-size:11px;color:var(--accent);border:1px solid var(--accent);border-radius:20px;padding:0 7px;margin-left:6px;vertical-align:1px}
+.sheet{margin-top:16px;border:1px solid var(--hair);background:#fff;padding:14px 16px}
+.sheet .sh{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
+.sheet ol{margin:0;padding-left:18px;font-size:13px}
+.sheet li{margin:2px 0}
+.sheet .org{font-size:13px;color:var(--muted);margin-bottom:4px}
+.sect{margin-top:18px;padding-top:14px;border-top:1px solid var(--hair)}
+.sect h3{font-size:16px;margin:0 0 8px;font-weight:600}
+label.f{display:block;font-size:13px;color:var(--muted);margin:8px 0 4px}
+input[type=text],input[type=tel],input[type=email],select{width:100%;padding:9px 11px;border:1px solid var(--hair-strong);border-radius:var(--radius);background:#fff;font:inherit;color:var(--ink);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--hair-strong);border-radius:20px;padding:4px 12px;font-size:14px;cursor:pointer;background:#fff}
+.chip input{margin:0;accent-color:var(--accent)}
+.chip.on{border-color:var(--accent);background:var(--accent-soft)}
+.cta{display:block;width:100%;margin-top:14px;background:var(--accent);color:#fff;border:0;text-align:center;text-decoration:none;padding:12px 18px;border-radius:var(--radius);font:inherit;font-weight:500;cursor:pointer}
+.cta:hover{background:var(--accent-dark)}
+.notice{margin-top:10px;font-size:13px;color:var(--muted)}
+.done{display:none;margin-top:12px;padding:12px 14px;background:var(--accent-soft);border-left:3px solid var(--accent);font-size:14px}
+.done.show{display:block}
+.foot{padding:0 0 40px;color:var(--muted);font-size:13px}
+.hidden{display:none}
+.scope{margin-top:20px;background:var(--surface);border:1px solid var(--hair);border-radius:var(--radius);padding:16px 18px}
+.scope-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:700px){.scope-row{grid-template-columns:1fr}}
+
+details.acc{border:1px solid var(--hair);border-radius:var(--radius);background:var(--surface);margin:0 0 8px}
+details.acc summary{cursor:pointer;list-style:none;padding:12px 16px;font-weight:500;display:flex;justify-content:space-between;align-items:center}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary::after{content:'+';font-size:20px;line-height:1;color:var(--muted)}
+details.acc[open] summary::after{content:'−'}
+details.acc .acc-body{padding:0 16px 14px 16px;color:var(--ink-2);font-size:15px}
+details.acc .acc-body p{margin:0 0 8px}
+details.acc .acc-body ul{margin:0;padding-left:20px}
+details.acc .acc-body li{margin:0 0 4px}
+.intro{padding:8px 0 4px}
+
+div.docs{margin-top:14px}
+.docgrp{border:1px solid var(--hair);border-radius:var(--radius);background:#fff;margin:0 0 6px}
+.docgrp summary{cursor:pointer;list-style:none;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:500;font-size:14px}
+.docgrp summary::-webkit-details-marker{display:none}
+.docgrp summary .cnt{color:var(--muted);font-weight:400;border:1px solid var(--hair);border-radius:20px;font-size:12px;padding:0 8px}
+.docgrp[open] summary .cnt{color:var(--accent);border-color:var(--accent)}
+.docgrp .doclist{list-style:none;margin:0;padding:0 12px 8px 12px;display:grid;gap:2px}
+.docgrp .doclist li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed var(--hair);font-size:13px}
+.docgrp .doclist li:last-child{border-bottom:0}
+.docgrp .doclist li .p{color:var(--muted);white-space:nowrap;font-size:12px}
+.count .cntnum{font-family:var(--display);font-weight:400;font-size:34px;line-height:1;color:var(--accent);margin-left:8px;vertical-align:-4px;letter-spacing:0}
+
+ul.sheetlist{list-style:none;margin:6px 0 0;padding:0;font-size:13px}
+ul.sheetlist li{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dashed var(--hair)}
+ul.sheetlist li:last-child{border-bottom:0}
+ul.sheetlist li .p{color:var(--muted)}
+ul.sheetlist li.total{font-weight:500;margin-top:2px;border-bottom:0}
+ul.sheetlist li.total .p{color:var(--accent);font-weight:600}
+
+.q{flex:none;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--hair-strong);color:var(--muted);font-size:11px;cursor:help;position:relative;font-weight:400}
+.q:hover::after{content:attr(data-tip);position:absolute;right:0;top:22px;z-index:60;width:280px;padding:10px 12px;background:var(--ink);color:#fff;font-size:12px;border-radius:2px;line-height:1.4;font-weight:400;white-space:normal;text-align:left}
+.sample-link{color:var(--accent);font-size:12px;margin-left:6px;text-decoration:underline;white-space:nowrap}
+.modal{position:fixed;inset:0;background:rgba(22,22,26,.5);display:flex;align-items:flex-start;justify-content:center;padding:32px 16px;z-index:100;overflow:auto}
+.modal.hidden{display:none}
+.modal-box{position:relative;background:#fff;width:100%;max-width:760px;padding:32px 38px 40px;font-size:15px;line-height:1.55}
+.modal-box h2{font-family:var(--display);font-weight:400;font-size:26px;margin:0 0 4px}
+.modal-box h3{font-size:16px;margin:18px 0 4px}
+.modal-box p{margin:0 0 8px}
+.modal-box table{border-collapse:collapse;width:100%;font-size:12.5px;margin:8px 0}
+.modal-box th,.modal-box td{border:1px solid var(--hair);padding:4px 6px;text-align:left;vertical-align:top}
+.modal-close{position:sticky;top:0;float:right;border:0;background:transparent;font-size:24px;line-height:1;cursor:pointer;color:var(--muted);margin:-12px -18px 0 0}
+.sample-mark{display:inline-block;font-size:11px;letter-spacing:.12em;color:var(--accent);border:1px solid var(--accent);padding:2px 8px;margin-bottom:10px}
+
+.tile{position:relative}
+.tile:hover::after,.tile:focus-visible::after{content:attr(data-tip);position:absolute;left:0;top:100%;margin-top:4px;z-index:70;width:260px;max-width:80vw;padding:8px 10px;background:var(--ink);color:#fff;font-size:12px;line-height:1.4;font-weight:400;border-radius:2px;text-align:left;white-space:normal;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+
+.more-tiles{margin:12px 0 4px;padding:10px 18px;border:1px solid var(--hair-strong);border-radius:var(--radius);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.more-tiles:hover{border-color:var(--accent);color:var(--accent)}
+
+.who{margin-top:18px}
+.who-lbl{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px}
+.who-opts{display:flex;flex-wrap:wrap;gap:10px}
+.who-btn{padding:8px 20px;border:1px solid var(--hair-strong);border-radius:24px;background:var(--surface);font:inherit;font-size:15px;cursor:pointer;color:var(--ink)}
+.who-btn.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:500}
+
+</style>
 </head>
 <body>
-<a class="skip" href="#main">Перейти к содержанию</a>
-
 <div class="nav-shell">
   <nav class="nav" aria-label="Основная навигация">
     <a class="brand" href="/"><img class="brand-logo" src="logo.svg" alt="" width="26" height="26">Синапс</a>
@@ -58,196 +186,208 @@
 
 <main id="main">
 
-  <header class="hero">
-    <div class="wrap">
-      <h1>Порядок в персональных данных, который держится сам</h1>
-      <p class="sub">Кабинет ведёт реестр процессов, держит комплект документов в одной версии, считает сроки хранения и напоминает о проверке знаний. Данные ваших клиентов туда не попадают — только процессы, сроки и документы.</p>
-      <div class="actions">
-        <a class="btn" href="https://t.me/Bazookie" rel="noopener">Проверить свою политику</a>
-        <a class="btn ghost" href="#pack">Что входит</a>
+<div class="wrap">
+  <header>
+    <div class="brand"><b>ПД Кабинет</b></div>
+    <h1>Отметьте, что у вас есть</h1>
+    <p class="lede">Персональные данные есть у всех, кто работает с людьми. Отметьте, что у вас есть, — сразу увидите свой набор документов и цену. Без анкет и юридических слов.</p>
+
+    
+    <div class="who" id="whoBlock">
+      <span class="who-lbl">Кто вы</span>
+      <div class="who-opts">
+        <button type="button" class="who-btn on" data-form="ooo">Юрлицо</button>
+        <button type="button" class="who-btn" data-form="ip">ИП</button>
+        <button type="button" class="who-btn" data-form="self">Самозанятый</button>
       </div>
-      <p class="proof">Разобрали 13 политик визовых и туристических компаний: сроков хранения нет ни у одной, трансграничная передача описана у одной. Ссылки на разбор — по запросу.</p>
+      <div class="done" id="formNote"></div>
     </div>
   </header>
 
-  <section class="block" id="why">
-    <div class="wrap">
-      <h2 class="reveal">Почему документ — это полдела</h2>
-      <p class="lead reveal">Политику можно скачать за пять минут. Проблема начинается позже: она про другую компанию, в ней чужой УНП, и она расходится с вашей же офертой и формой согласия.</p>
-      <div class="grid-3">
-        <div class="card reveal">
-          <h3>Расходится и устаревает</h3>
-          <p>С 1 января 2027 года перечень сроков хранения меняется. У кого в документах стоит старая ссылка — у того она уже неверна. Следить за этим некому.</p>
-        </div>
-        <div class="card reveal">
-          <h3>Не описывает реальность</h3>
-          <p>В политике «данные не передаём», а паспорта клиентов идут на Gmail, анкеты в WhatsApp, камеры не описаны. Это видно на первом же запросе.</p>
-        </div>
-        <div class="card reveal">
-          <h3>Её нечем подтвердить</h3>
-          <p>Проверяющий спрашивает не документ, а исполнение: реестр, приказ, обучение, протокол. Политика без этого — папка в шкафу.</p>
-        </div>
-      </div>
-    </div>
+  
+
+  <section class="tiles-block">
+    <h2>Что у вас есть</h2>
+    <div class="tiles" id="tiles"></div>
+    <button type="button" class="more-tiles" id="moreTiles">Показать ещё <span id="moreCount"></span></button>
+    <p class="hint">Базовый набор — 17 документов за 300 BYN — для компании с наёмными работниками. У ИП без работников он меньше: кадровые документы не нужны. Плитки добавляют по 50 BYN то, что есть именно у вас.</p>
   </section>
 
-  <section class="tagline">
-    <div class="wrap">
-      <p id="tagline" data-text="Документы делают все. Никто не следит, чтобы они не разошлись.">Документы делают все. Никто не следит, чтобы они не разошлись.</p>
-    </div>
-  </section>
-
-  <section class="block" id="what">
-    <div class="wrap">
-      <h2 class="reveal">Что делает кабинет</h2>
-      <div class="grid-3">
-        <div class="card reveal">
-          <p class="eyebrow">Реестр</p>
-          <h3>Цель, основание, срок</h3>
-          <p>Процессы обработки по восьми полям, почти всё выбором. У каждого — основание по статье 6 и срок хранения с пометкой: норма это или рекомендация.</p>
-        </div>
-        <div class="card reveal">
-          <p class="eyebrow">Комплект</p>
-          <h3>Документы из одного источника</h3>
-          <p>Политика, трудовая политика, cookie, видеонаблюдение, приказ, порядок доступа, согласия, порядок при инциденте. Меняете факт — версии обновляются, расхождений нет.</p>
-        </div>
-        <div class="card reveal">
-          <p class="eyebrow">Сроки и страны</p>
-          <h3>Напоминает и проверяет</h3>
-          <p>Когда истекает согласие, что пора удалить, кому пора на обучение. Отдельно — страны передачи: сверяет с перечнем Центра и требует основание, если страны там нет.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="block" id="how">
-    <div class="wrap">
-      <h2 class="reveal">Как проходит работа</h2>
+  <div class="layout">
+    <section>
+      <h2>Что дальше</h2>
       <div class="steps">
-        <div class="step reveal"><div class="n">1</div><div><h3>Бесплатный разбор</h3><p>Присылаете ссылку на сайт или файл с политикой. Показываем, где чужие реквизиты, где шаблон из другого закона и чего нет: сроков, оснований, передачи за границу, cookie.</p></div></div>
-        <div class="step reveal"><div class="n">2</div><div><h3>Собираем профиль</h3><p>Восемь вопросов: деятельность, сайт и соцсети, какие данные собираете, кто работает, кому передаёте, были ли проверки, сколько субъектов, есть ли камеры.</p></div></div>
-        <div class="step reveal"><div class="n">3</div><div><h3>Собираем пакет</h3><p>Показываем список: обязательное снять нельзя, рекомендуемое — с ценой риска, лишнее для вас честно вычёркиваем. Внизу — состав и стоимость, без сюрпризов.</p></div></div>
-        <div class="step reveal"><div class="n">4</div><div><h3>Настраиваем кабинет</h3><p>Документы, сроки, обучение с протоколом, выгрузка для проверяющего одной кнопкой. Дальше кабинет сам напоминает, что пора сделать.</p></div></div>
+        <div class="step"><div class="n">1</div><h3>Короткий разговор</h3><p>Уточняем процессы и называем окончательную сумму.</p></div>
+        <div class="step"><div class="n">2</div><h3>Документы</h3><p>Собираем комплект под вашу компанию. Утверждаете вы.</p></div>
+        <div class="step"><div class="n">3</div><h3>Кабинет</h3><p>Сроки, напоминания, проверка знаний, выгрузка для проверки.</p></div>
+      </div>
+    </section>
+
+    <aside class="panel" aria-live="polite">
+      <div class="count" id="count">Документов: 17</div>
+      <div class="sum" id="total">300 <small>BYN</small></div>
+      <div class="docs" id="docs"></div>
+
+      <div class="sheet hidden" id="sheet">
+        <div class="sh">Что увидит проверяющий</div>
+        <div class="org" id="sheetOrg"></div>
+        <ul class="sheetlist" id="sheetList" style="list-style:none;padding-left:0;margin:6px 0 0;font-size:13px"></ul>
+      </div>
+
+      <div class="sect">
+        <h3>Три вопроса</h3>
+        <label class="f" for="org">Как называется компания</label>
+        <input type="text" id="org" placeholder="ООО «…» или ИП …">
+        <label class="f">Что у вас есть из систем</label>
+        <div class="chips" id="systems">
+          <label class="chip"><input type="checkbox" value="1С">1С</label>
+          <label class="chip"><input type="checkbox" value="почта">почта</label>
+          <label class="chip"><input type="checkbox" value="CRM">CRM</label>
+          <label class="chip"><input type="checkbox" value="ничего">ничего из этого</label>
+          <label class="chip"><input type="checkbox" value="другое">свой вариант</label>
+        </div>
+        <input type="text" id="sysOther" placeholder="Например: МойСклад, Битрикс24, Google Диск" style="display:none;margin-top:8px">
+        <label class="f" for="who">Кто будет ответственным</label>
+        <select id="who">
+          <option value="">— выберите —</option>
+          <option>Директор</option>
+          <option>Юрист</option>
+          <option>Бухгалтер</option>
+          <option>Другой сотрудник</option>
+        </select>
+        <div class="done" id="changes"></div>
+        
+      </div>
+
+      <div class="scope">
+      <div class="scope-row">
+<label class="f" for="sector">Ваша сфера</label>
+<select id="sector">
+  <option value="">— выберите —</option>
+  <option value="other" selected>Другое (не из перечня)</option>
+  <option value="194">Банки, НКФО, страхование, связь</option>
+  <option value="194">Регистрация недвижимости, нотариат, риелторы</option>
+  <option value="194">Здравоохранение, гостиницы, туризм</option>
+  <option value="194">Трудоустройство, биометрия/генетика</option>
+  <option value="194">Местные исполкомы</option>
+</select>
+<label class="f" for="subjects">Сколько человек у вас в данных</label>
+<select id="subjects">
+  <option value="">— выберите —</option>
+  <option value="lt1">меньше 1 000</option>
+  <option value="1to10">1 000 – 10 000</option>
+  <option value="gt10">больше 10 000</option>
+          <option value="unknown">не знаю</option>
+</select>
+<div class="done" id="trainFlag"></div>
       </div>
     </div>
+
+      <div class="sect">
+        <h3>Куда прислать образец политики</h3>
+        <p class="notice" style="margin-top:0">Что получите: один PDF — политика обработки персональных данных под вашу компанию: ваше название в шапке, сроки по перечню № 71. Целиком, чтобы можно было показать юристу. Без оплаты и обязательств.</p>
+        <label class="f" for="contact">Telegram или телефон</label>
+        <input type="text" id="contact" placeholder="@nickname или +375…">
+        <label class="f" for="email">E-mail</label>
+        <input type="email" id="email" placeholder="you@company.by">
+        <label class="chip" style="margin-top:12px"><input type="checkbox" id="agree">Согласен с <a href="https://synaps.bond/privacy" target="_blank" rel="noopener">политикой обработки данных</a></label>
+        <button class="cta" id="send" type="button">Получить образец</button>
+        <p class="notice">Цена уже посчитана — она выше. Оставьте контакт: пришлём образец политики под вашу компанию.</p>
+        <div class="done" id="done"></div>
+        <p class="notice" style="border-top:1px solid var(--hair);padding-top:10px;margin-top:12px"><b>Как получите готовый пакет:</b> после оплаты пришлём архив на e-mail — все документы в Word (.docx) и PDF, с вашим названием, ответственным и системами внутри. Кабинет — отдельно, по подписке.</p>
+      </div>
+    </aside>
+  </div>
+
+  <section class="intro">
+    <h2>Коротко о главном</h2>
+
+    <details class="acc">
+      <summary>Что такое персональные данные</summary>
+      <div class="acc-body"><p>Персональные данные — это всё, по чему вас можно узнать: имя, телефон, адрес, номер паспорта, фотография, e-mail, иногда даже номер машины.</p><p>Если у вас есть работники, клиенты, заявки на сайте, камеры или журнал посетителей — вы уже обрабатываете персональные данные. Даже если никогда не думали об этом.</p></div>
+    </details>
+
+    <details class="acc">
+      <summary>Какой есть закон</summary>
+      <div class="acc-body"><p>В Беларуси действует Закон от 07.05.2021 № 99-З «О защите персональных данных» (вступил в силу 15 ноября 2021 г.). Он распространяется на всех, кто собирает и хранит такие данные: на ООО, ИП, учреждения.</p><p>Закон не требует что-то «внедрять». Он требует, чтобы вы могли ответить на три вопроса: какие данные у вас есть, зачем они и когда вы их удалите.</p></div>
+    </details>
+
+    <details class="acc">
+      <summary>Кто такой оператор</summary>
+      <div class="acc-body"><p>Оператор — это тот, кто собирает данные для своих целей: оформляет заказы, ведёт работников, принимает посетителей.</p><p>Оператор отвечает за данные: должен знать, какие они, где лежат и сколько хранятся, и уметь ответить человеку, который попросил показать или удалить свои данные.</p></div>
+    </details>
+
+    <details class="acc">
+      <summary>Что от вас требуют</summary>
+      <div class="acc-body"><ul>
+        <li>назначить лицо, ответственное за осуществление внутреннего контроля за обработкой персональных данных (это одна роль — «ответственный за ПДн»);</li>
+        <li>принять политику: какие данные, зачем, на каком основании и сколько хранятся;</li>
+        <li>иметь перечень систем, где эти данные лежат;</li>
+        <li>установить сроки хранения и уничтожать, когда они кончились;</li>
+        <li>обучить тех, кто работает с данными;</li>
+        <li>отвечать на обращения людей: информация — 5 рабочих дней; изменение, удаление, отзыв согласия — 15 дней;</li>
+        <li>сообщить в Национальный центр защиты персональных данных об утечке — не позднее 3 рабочих дней.</li>
+      </ul></div>
+    </details>
+
+    <details class="acc">
+      <summary>Кто проверяет</summary>
+      <div class="acc-body"><p>Национальный центр защиты персональных данных (НЦЗПД) — регулятор. Он проверяет по жалобам и по плану, и к нему же можно пожаловаться на оператора.</p></div>
+    </details>
+
+    <details class="acc">
+      <summary>Что дальше</summary>
+      <div class="acc-body"><p>Отметьте, что у вас есть, — и сразу увидите, какие документы нужны, что увидит проверяющий и сколько это стоит.</p></div>
+    </details>
+    <details class="acc">
+      <summary>Зачем вам мы</summary>
+      <div class="acc-body"><p>Готовую политику можно скачать бесплатно — только она будет про другую компанию: чужой УНП, чужие процессы, чужие сроки. Проверяющий смотрит не на документ, а на исполнение: есть ли реестр, кто отвечает за доступ, кто и когда обучался, что и когда уничтожили.</p><p>Мы делаем это под вашу компанию: название, процессы, системы — и складываем в кабинет, который считает сроки, напоминает об обучении и выдаёт выгрузку по запросу. И остаёмся после сдачи документов, чтобы они не разошлись с реальностью.</p></div>
+    </details>
+
   </section>
 
-  <section class="block" id="pack">
-    <div class="wrap">
-      <h2 class="reveal">Что входит в комплект</h2>
-      <div class="grid-3">
-        <div class="card reveal">
-          <h3>Обязательное</h3>
-          <ul>
-            <li>политика обработки данных</li>
-            <li>приказ о назначении ответственного</li>
-            <li>реестр процессов</li>
-            <li>перечень систем и подрядчиков</li>
-            <li>порядок работы с запросами людей</li>
-          </ul>
-        </div>
-        <div class="card reveal">
-          <h3>По профилю</h3>
-          <ul>
-            <li>трудовая политика и кадровые документы</li>
-            <li>cookie-политика и баннер</li>
-            <li>политика видеонаблюдения</li>
-            <li>согласие на рассылку и публикацию фото</li>
-            <li>согласие на передачу за границу</li>
-          </ul>
-        </div>
-        <div class="card reveal">
-          <h3>Обучение</h3>
-          <ul>
-            <li>приказ об обучении</li>
-            <li>программа и вопросы</li>
-            <li>протокол проверки знаний</li>
-            <li>журнал ознакомления</li>
-            <li>напоминание через 5 лет</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
+</div>
 
-  <section class="block" id="prices">
-    <div class="wrap">
-      <h2 class="reveal">Сколько стоит</h2>
-      <p class="lead reveal">Начинаем с бесплатного разбора. Считаем позициями: база 600 BYN, дальше — документы и процессы. Итог видите до начала работы.</p>
-      <div class="prices">
-        <div class="card price reveal">
-          <div class="tag">Разбор</div>
-          <div class="sum">0 BYN</div>
-          <ul>
-            <li>проверка вашей политики</li>
-            <li>что видно снаружи по сайту</li>
-            <li>список проблем на одну страницу</li>
-            <li>без юридического заключения</li>
-          </ul>
-          <a class="btn ghost" href="https://t.me/Bazookie" rel="noopener">Прислать политику</a>
-        </div>
-        <div class="card price hot reveal">
-          <div class="price-head"><div class="tag">Пакет документов</div></div>
-          <div class="sum">600 BYN</div>
-          <ul>
-            <li>база: 6 документов</li>
-            <li>+100 за документ сверх базы</li>
-            <li>утверждаете вы, не мы</li>
-            <li>+600 визовый блок, +300 настройка</li>
-          </ul>
-          <a class="btn" href="https://t.me/Bazookie" rel="noopener">Собрать пакет</a>
-        </div>
-        <div class="card price reveal">
-          <div class="tag">Кабинет</div>
-          <div class="sum">300 BYN / мес</div>
-          <ul>
-            <li>реестр, документы, версии</li>
-            <li>напоминания о сроках</li>
-            <li>проверка стран передачи</li>
-            <li>при оплате за год — 3 000 BYN</li>
-          </ul>
-          <a class="btn ghost" href="https://t.me/Bazookie" rel="noopener">Смотреть кабинет</a>
-        </div>
-      </div>
-    </div>
-  </section>
 
-  <section class="block" id="limits">
-    <div class="wrap">
-      <h2 class="reveal">Чего мы не делаем</h2>
-      <div class="grid-3">
-        <div class="card reveal"><h3>Не даём юридических заключений</h3><p>Ссылаемся на норму и на разъяснения Центра. Спорный вопрос — говорим «сверить» и отправляем к юристу, а не изображаем экспертизу.</p></div>
-        <div class="card reveal"><h3>Не обещаем пройти проверку</h3><p>Гарантируем другое: комплект будет, он будет про вас, и на запрос вы ответите за вечер, а не за неделю.</p></div>
-        <div class="card reveal"><h3>Не храним данные ваших клиентов</h3><p>В кабинете процессы, сроки и документы. Сканы паспортов, договоры с людьми и кадровые документы туда не загружаются.</p></div>
-      </div>
-    </div>
-  </section>
 
-  <section class="block" id="faq">
-    <div class="wrap">
-      <h2 class="reveal">Частые вопросы</h2>
-      <div class="faq">
-        <details class="reveal"><summary>У нас уже есть политика. Этого достаточно?</summary><p>Политика — одна из мер. Проверяющий спросит реестр, приказ о назначении ответственного, порядок доступа и подтверждение обучения. Если этого нет, политика не работает.</p></details>
-        <details class="reveal"><summary>Вы будете хранить данные наших клиентов?</summary><p>Нет. Нужны ваши документы и описание процессов: реестр без фамилий, перечень систем, пустая форма согласия. Сканы и паспорта не нужны ни для разбора, ни для работы.</p></details>
-        <details class="reveal"><summary>Обучение обязательно?</summary><p>Да, не реже одного раза в пять лет. Ответственный за внутренний контроль в организациях из перечня приказа № 194 учится в НЦЗПД, остальные могут учиться внутри организации — с протоколом проверки знаний.</p></details>
-        <details class="reveal"><summary>Что с передачей данных за границу?</summary><p>Сверяем страну с перечнем Центра. Если страны нет в перечне, нужно основание: договор с человеком, согласие с предупреждением о рисках или разрешение. Кабинет не даст сохранить процесс без этого.</p></details>
-        <details class="reveal"><summary>Что будет, если ничего не делать?</summary><p>На проверке — предписание и штраф, предписание обязано быть исполнено, и штраф его не отменяет. Каждая следующая проверка начинается с того же вопроса.</p></details>
-        <details class="reveal"><summary>Чем вы лучше юриста?</summary><p>Мы не заменяем юриста. Мы держим порядок между визитами юриста и проверкой: чтобы документы были, не противоречили друг другу и не устаревали.</p></details>
-      </div>
-    </div>
-  </section>
+<div class="modal hidden" id="sampleModal" role="dialog" aria-modal="true" aria-label="Образец политики">
+  <div class="modal-box">
+    <button class="modal-close" id="modalClose" type="button" aria-label="Закрыть">×</button>
+    <div class="sample-mark">ОБРАЗЕЦ · ОБЕЗЛИЧЕН</div>
+    <h2>Политика в отношении обработки персональных данных</h2>
+    <p>ООО «…», УНП [УНП], адрес: [адрес], e-mail: [e-mail]. Редакция от [дата]. Утверждена приказом от [дата] № [__].</p>
 
-  <section class="final">
-    <div class="wrap">
-      <h2 class="reveal">Начнём с бесплатного разбора</h2>
-      <p class="lead reveal">Пришлите ссылку на сайт или файл с политикой. Скажем, что не так и с чего начать — без обязательств и без «купите пакет».</p>
-      <div class="actions">
-        <a class="btn" href="https://t.me/Bazookie" rel="noopener">Написать в Telegram</a>
-        <a class="btn ghost" href="mailto:synaps.by@gmail.com">synaps.by@gmail.com</a>
-      </div>
-      <p class="proof">Андрей Захватошин · +375 29 117-89-10 · Минск. Юридических заключений не даю, работаю по нормам со ссылками.</p>
-    </div>
-  </section>
+    <h3>1. Общие положения</h3>
+    <p>Политика разработана в соответствии с Законом Республики Беларусь от 07.05.2021 № 99-З «О защите персональных данных» (далее — Закон) и Указом Президента Республики Беларусь от 28.10.2021 № 422. Оператор — ООО «…» (далее — Оператор).</p>
+
+    <h3>2. Принципы обработки</h3>
+    <p>Законность, соразмерность целям, точность, ограничение хранения сроком достижения целей, прозрачность. Обрабатываются только данные, необходимые для указанных целей; избыточные данные не собираются.</p>
+
+    <h3>3. Цели, данные, основания и сроки</h3>
+    <table>
+      <tr><th>Процесс</th><th>Цель</th><th>Субъекты</th><th>Данные</th><th>Основание</th><th>Срок</th></tr>
+      <tr><td>Кадровый учёт</td><td>трудовые отношения, зарплата, отчётность</td><td>работники</td><td>ФИО, паспорт, адрес, ИН, телефон, должность</td><td>Трудовой кодекс; абз. 15 ст. 6</td><td>личные дела и карточки — 55 лет после увольнения (п. 818, 819 перечня № 71)</td></tr>
+      <tr><td>Подбор персонала</td><td>рассмотрение кандидатуры</td><td>кандидаты</td><td>ФИО, телефон, e-mail, резюме</td><td>согласие (ст. 5)</td><td>1 год (п. 827)</td></tr>
+      <tr><td>Заказы, продажи</td><td>исполнение договора</td><td>клиенты</td><td>ФИО, телефон, e-mail, адрес, состав заказа</td><td>договор (абз. 15 ст. 6)</td><td>3 года после проверки / 10 лет без проверки (п. 90.1, 90.2)</td></tr>
+      <tr><td>Обращения</td><td>рассмотрение обращений</td><td>граждане</td><td>ФИО, адрес, суть обращения</td><td>абз. 20 ст. 6</td><td>5 лет (п. 115)</td></tr>
+    </table>
+
+    <h3>4. Передача персональных данных</h3>
+    <p>Оператор привлекает уполномоченных лиц: курьерскую службу [наименование], обслуживание 1С [наименование], почтовый сервис [наименование], банк [наименование]. Перечень уполномоченных лиц утверждается отдельным документом. Передача за границу — только в страны из перечня НЦЗПД либо при наличии основания (договор, согласие с информированием о рисках, разрешение).</p>
+
+    <h3>5. Права субъектов</h3>
+    <p>Субъект вправе получить информацию о своей обработке, потребовать изменения, прекращения обработки и удаления, отозвать согласие, обратиться в НЦЗПД или суд. Обращения направляются на [e-mail] или по адресу [адрес]. Срок ответа: информация — 5 рабочих дней; изменение, удаление, отзыв — 15 дней.</p>
+
+    <h3>6. Меры защиты</h3>
+    <p>Назначен ответственный за внутренний контроль — [ФИО, должность]. Определены разграничение доступа, учёт носителей, резервное копирование, журналирование, ознакомление и обучение работников — не реже 1 раза в 5 лет.</p>
+
+    <h3>7. Ответственный и изменения</h3>
+    <p>Ответственный за внутренний контроль: [ФИО], [должность]. Политика может быть изменена приказом Оператора; новая редакция доводится до работников и публикуется на сайте.</p>
+
+    <p class="notice">Это образец: поля в квадратных скобках заполняются под вашу компанию. Полный пакет — 17 документов; данные сроки — по постановлению Минюста от 09.11.2026 № 71 (с 01.01.2027).</p>
+  </div>
+</div>
+
 
 </main>
 
@@ -273,5 +413,321 @@
 
 <script src="anim.js" defer></script>
 <script src="nav.js" defer></script>
+<script>
+
+(function(){
+  // Базовый набор — обязательное для всех, входит в 300 BYN
+  var baseGroups = [
+    {title:'Общее', items:[
+      'Политика обработки персональных данных',
+      'Приказ о назначении ответственного',
+      'Реестр процессов обработки',
+      'Перечень информационных систем',
+      'Порядок доступа к персональным данным',
+      'Дополнение к должностной инструкции'
+    ]},
+    {title:'Обучение', items:[
+      'Приказ об обучении',
+      'Программа обучения и вопросы',
+      'Тесты для проверки знаний',
+      'Протокол проверки знаний',
+      'Журнал ознакомления'
+    ]},
+    {title:'Обращения и контроль', items:[
+      'Порядок работы с обращениями',
+      'Журнал обращений субъектов',
+      'Положение о внутреннем контроле',
+      'План контрольных мероприятий',
+      'Порядок действий при инциденте',
+      'Акт об уничтожении персональных данных'
+    ]}
+  ];
+  var form = 'ooo';
+  var orgOnly = ['Приказ о назначении ответственного', 'Перечень информационных систем', 'Дополнение к должностной инструкции', 'Положение о внутреннем контроле', 'План контрольных мероприятий', 'Приказ об обучении', 'Журнал ознакомления'];
+  function baseItems(g){ return form === 'ooo' ? g.items : g.items.filter(function(n){ return orgOnly.indexOf(n) < 0; }); }
+
+  var groups = [
+    {title:'Что у вас есть', tiles:[
+      {id:'workers', t:'Наёмные работники', s:'кадры, личные дела, зарплата', docs:[{n:'Трудовая политика и кадровые документы', p:50}]},
+      {id:'clients', t:'Клиенты и контрагенты', s:'люди по договорам, доверенности, контакты', docs:[{n:'Согласие на обработку данных клиента', p:50}]},
+      {id:'site', t:'Есть сайт с формой', s:'заявки, корзина, личный кабинет', docs:[{n:'Раздел о сайте в политике и согласие у формы', p:50}]},
+      {id:'messengers', t:'Переписка в мессенджерах', s:'WhatsApp, Telegram, Viber с клиентами', docs:[{n:'Раздел о мессенджерах в политике', p:50}]},
+      {id:'cams',  t:'Есть камеры', s:'цех, склад, офис, магазин', docs:[{n:'Положение о видеонаблюдении', p:50}]},
+      {id:'analytics', t:'Стоит аналитика и пиксели', s:'Метрика, Google, рекламные счётчики', docs:[{n:'Политика cookie и баннер согласия', p:50}]},
+      {id:'delivery', t:'Отправляю товар курьером', s:'доставка, транспортные компании', docs:[{n:'Перечень уполномоченных лиц', p:50}]},
+      {id:'market', t:'Продаю на маркетплейсе', s:'заказы и отзывы покупателей', docs:[{n:'Согласие на передачу и перечень площадок', p:50}]},
+      {id:'hiring', t:'Ищу работников', s:'резюме и анкеты кандидатов', docs:[{n:'Согласие кандидата и сроки хранения резюме', p:50}]},
+      {id:'mail',  t:'Делаю рассылку', s:'письма, акции, новости', docs:[{n:'Согласие на рассылку', p:50}]},
+      {id:'cctv2', t:'Пропуска и журнал посетителей', s:'вахта, охрана, вход в офис', docs:[{n:'Журнал посетителей и порядок доступа', p:50}]},
+      {id:'calls', t:'Записываются звонки', s:'телефонные разговоры пишутся', docs:[{n:'Согласие на запись разговоров и срок хранения записей', p:50}]},
+      {id:'social', t:'Соцсети и фото', s:'публикация фото клиентов, отзывы', docs:[{n:'Согласие на публикацию фото', p:50}]},
+      {id:'med', t:'Медосмотры работников', s:'медцентр, здравпункт', docs:[{n:'Раздел о медицинских данных и согласие', p:50}], badge:'спец. категории'},
+      {id:'bank', t:'Банковские данные и платежи', s:'эквайринг, зарплатный проект', docs:[{n:'Раздел о платёжных данных', p:50}]},
+      {id:'hr', t:'Кадровое агентство или аутсорс', s:'подбор или расчёт зарплаты на стороне', docs:[{n:'Перечень уполномоченных лиц и договор поручения', p:50}]},
+      {id:'travel',t:'Визы и туры', s:'документы уходят за границу', docs:[{n:'Согласие на передачу за границу и порядок работы с документами клиента', p:300}], badge:'особый блок'}
+    ]}
+  ];
+
+
+
+  var docDesc = {
+    'Порядок доступа к персональным данным': 'Кто имеет доступ к каким данным и системам, как он предоставляется и прекращается. Чек-лист: локальный акт, определяющий порядок доступа к персональным данным.',
+    'Политика обработки персональных данных': 'Что собираем, зачем, на каком основании и сколько храним; права людей. Так смотрит проверка: соотношение целей, категорий субъектов, данных, оснований и сроков.',
+    'Приказ о назначении ответственного': 'Кто отвечает за внутренний контроль. Так смотрит проверка: приказ о назначении лица, ответственного за осуществление внутреннего контроля.',
+    'Реестр процессов обработки': 'Таблица по каждому процессу: цель → категории субъектов → данные → основание (ст. 6) → срок хранения.',
+    'Перечень информационных систем': 'Где лежат данные: 1С, почта, CRM, локальные файлы. Указ № 422: перечень информационных ресурсов (систем), содержащих персональные данные.',
+    'Приказ об обучении': 'Кто учится, по какой программе, когда проверка знаний.',
+    'Программа обучения и вопросы': '10 тем, что должен знать работник.',
+    'Тесты для проверки знаний': 'Вопросы, ключ, проходной балл.',
+    'Протокол проверки знаний': 'Кто сдал, кто нет — подтверждение для проверки.',
+    'Журнал ознакомления': 'Подписи работников об ознакомлении с документами.',
+    'Трудовая политика и кадровые документы': 'Какие данные работников, зачем и сколько храним. Рекомендации НЦЗПД от 12.12.2023 о персональных данных в трудовой деятельности.',
+    'Порядок работы с обращениями': 'Как и в какие сроки отвечаем на запросы: информация — 5 рабочих дней; изменение, удаление, отзыв — 15 дней.',
+    'Журнал обращений субъектов': 'Кто обращался, когда и что ответили.',
+    'Положение о внутреннем контроле': 'Кто, что и как часто проверяет. Так смотрит проверка: локальный правовой акт, определяющий порядок внутреннего контроля.',
+    'План контрольных мероприятий': 'Ежегодно утверждаемый план проверок.',
+    'Порядок действий при инциденте': 'Что делать при утечке; уведомить НЦЗПД не позднее 3 рабочих дней.',
+    'Акт об уничтожении персональных данных': 'Подтверждение, что данные уничтожены по истечении срока.',
+    'Дополнение к должностной инструкции': 'Функции ответственного закреплены за конкретным работником — в должностной инструкции или трудовом договоре.'
+  };
+
+
+  var extraDesc = {
+    'Положение о видеонаблюдении': 'Где стоят камеры, что записывают, сколько хранятся записи, кто имеет доступ.',
+    'Раздел о сайте в политике и согласие у формы': 'Какие поля формы собираются, зачем, на каком основании, куда попадает заявка.',
+    'Политика cookie и баннер согласия': 'Какие cookie и счётчики, зачем, согласие до загрузки аналитики.',
+    'Перечень уполномоченных лиц': 'Кому передаём данные (курьер, обслуживание 1С, банк) и на каких условиях.',
+    'Согласие на передачу и перечень площадок': 'Что передаём на маркетплейс, какие площадки, на каком основании.',
+    'Согласие кандидата и сроки хранения резюме': 'Согласие на обработку при подборе и срок хранения резюме (1 год, п. 827).',
+    'Согласие на рассылку': 'Отдельное согласие на рекламные рассылки; как отписаться.',
+    'Журнал посетителей и порядок доступа': 'ФИО, организация, время, цель; правила ведения и срок хранения.',
+    'Согласие на запись разговоров и срок хранения записей': 'Уведомление о записи звонка, согласие, срок хранения записей.',
+    'Раздел о мессенджерах в политике': 'Какие мессенджеры используются, какие данные в них передаются.',
+    'Согласие на публикацию фото': 'Согласие на публикацию фото и отзывов с персональными данными.',
+    'Раздел о медицинских данных и согласие': 'Медицинские данные — специальная категория; особые меры защиты.',
+    'Раздел о платёжных данных': 'Какие платёжные данные обрабатываются (эквайринг, зарплатный проект), меры защиты.',
+    'Перечень уполномоченных лиц и договор поручения': 'Кому поручена обработка (кадровое агентство, аутсорс) и на каких условиях.',
+    'Согласие на передачу за границу и порядок работы с документами клиента': 'Передача за границу: страна, основание, информирование о рисках.'
+  };
+
+  var state = {};
+  var tilesBox = document.getElementById('tiles');
+  var docsBox = document.getElementById('docs');
+  var totalEl = document.getElementById('total');
+  var countEl = document.getElementById('count');
+  var sheet = document.getElementById('sheet');
+  var sheetList = document.getElementById('sheetList');
+  var sheetOrg = document.getElementById('sheetOrg');
+
+  function check(){return '<svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3.2L13 4.8" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
+
+  var byId = {};
+  groups.forEach(function(g){
+    var grid = tilesBox;
+    g.tiles.forEach(function(t, ti){
+      byId[t.id] = t;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'tile'; b.dataset.id = t.id;
+      if (ti >= 4) { b.classList.add('hidden'); b.classList.add('tile-more'); }
+      b.innerHTML = '<span class="dot">'+check()+'</span><span><span class="t">'+t.t+'</span><span class="s">'+t.s+'</span></span>';
+      var tip = t.docs.map(function(d){ return d.n + ' (+' + d.p + ' BYN)'; }).join(' · ');
+      b.setAttribute('data-tip', 'Добавит: ' + tip);
+      b.addEventListener('click', function(){
+        state[t.id] = !state[t.id];
+        b.classList.toggle('on', state[t.id]);
+        render();
+      });
+      grid.appendChild(b);
+    });
+  });
+
+  function currentDocs(){
+    var extra = [];
+    groups.forEach(function(g){ g.tiles.forEach(function(t){
+      if (state[t.id]) extra = extra.concat(t.docs.map(function(d){return {n:d.n, p:d.p, badge:t.badge}}));
+    });});
+    var b = [];
+    baseGroups.forEach(function(g){ baseItems(g).forEach(function(n){ b.push({n:n}); }); });
+    return {base: b, extra: extra, all: b.concat(extra)};
+  }
+
+  function render(){
+    var cur = currentDocs();
+    var sum = 300 + cur.extra.reduce(function(s,d){return s + d.p}, 0);
+    totalEl.innerHTML = sum + ' <small>BYN</small>';
+    countEl.innerHTML = 'Документов: <b class="cntnum">' + cur.all.length + '</b>';
+    docsBox.innerHTML = '';
+    var shown = 0;
+    baseGroups.forEach(function(g, gi){
+      var items = baseItems(g);
+      if (!items.length) return;
+      var det = document.createElement('details'); det.className = 'docgrp';
+      if (shown === 0) det.open = true;
+      shown++;
+      var summ = document.createElement('summary');
+      summ.innerHTML = '<span>' + g.title + '</span><span class="cnt">' + items.length + '</span>';
+      det.appendChild(summ);
+      var ul = document.createElement('ul'); ul.className = 'doclist';
+      items.forEach(function(n){
+        var li = document.createElement('li'); li.className = 'base';
+        var d = docDesc[n] || '';
+        var isPolicy = (n === 'Политика обработки персональных данных');
+        li.innerHTML = '<span>' + n + (isPolicy ? ' <a href="#" class="sample-link">образец</a>' : '') + '</span>' + (d ? '<span class="q" data-tip="' + d.replace(/"/g, '&quot;') + '">?</span>' : '');
+        ul.appendChild(li);
+      });
+      det.appendChild(ul); docsBox.appendChild(det);
+    });
+    if (cur.extra.length) {
+      var det = document.createElement('details'); det.className = 'docgrp'; det.open = true;
+      var summ = document.createElement('summary');
+      summ.innerHTML = '<span>Добавлено плитками</span><span class="cnt">' + cur.extra.length + '</span>';
+      det.appendChild(summ);
+      var ul = document.createElement('ul'); ul.className = 'doclist';
+      cur.extra.forEach(function(d){
+        var li = document.createElement('li'); li.className = 'extra';
+        var xd = extraDesc[d.n] || '';
+        li.innerHTML = '<span>' + d.n + (d.badge ? '<span class="badge">' + d.badge + '</span>' : '') + '</span><span class="p">+' + d.p + ' BYN</span>' + (xd ? '<span class="q" data-tip="' + xd.replace(/"/g, '&quot;') + '">?</span>' : '');
+        ul.appendChild(li);
+      });
+      det.appendChild(ul); docsBox.appendChild(det);
+    }
+    sheet.classList.remove('hidden');
+    var org = (document.getElementById('org').value || '').trim();
+    sheetOrg.textContent = org ? ('Папка: ' + org) : '';
+    var gr = baseGroups.map(function(g){ var n = baseItems(g).length; return n ? '<li>' + g.title + ' — ' + n + '</li>' : ''; }).join('');
+    gr += '<li class="total">Всего документов — ' + cur.all.length + '</li>';
+    sheetList.innerHTML = gr;
+  }
+
+  
+  function updateTrainFlag(){
+    var sector = document.getElementById('sector').value;
+    var subj = document.getElementById('subjects').value;
+    var box = document.getElementById('trainFlag');
+    var must = sector === '194' || subj === 'gt10';
+    if (!sector && !subj) { box.classList.remove('show'); box.innerHTML = ''; return; }
+    if (must) {
+      box.innerHTML = '<b>Обучение:</b> ответственный за внутренний контроль учится в НЦЗПД — это обязательно (программа повышения квалификации, стоимость — по действующему прайсу Центра). Остальные работники могут учиться внутри организации.';
+    } else if (subj === 'unknown') {
+      box.innerHTML = '<b>Обучение:</b> уточним на разговоре, сколько у вас людей в данных — от этого зависит, обязательно ли обучение в НЦЗПД.';
+    } else if (subj) {
+      box.innerHTML = '<b>Обучение:</b> можно внутри организации — программа, вопросы, протокол (раз в 5 лет). В НЦЗПД идти не обязательно.';
+    } else {
+      box.innerHTML = '<b>Обучение:</b> выберите число людей в данных — от этого зависит, обязательно ли обучение в НЦЗПД.';
+    }
+    box.classList.add('show');
+  }
+  document.getElementById('sector').addEventListener('change', updateTrainFlag);
+  document.getElementById('subjects').addEventListener('change', updateTrainFlag);
+
+
+  function updateChanges(){
+    var box = document.getElementById('changes');
+    if (!box) return;
+    var org = (document.getElementById('org').value || '').trim();
+    var systems = [];
+    document.querySelectorAll('#systems .chip input:checked').forEach(function(c){ systems.push(c.value); });
+    var otherBox = document.querySelector('#systems input[value="другое"]');
+    var otherTxt = (document.getElementById('sysOther').value || '').trim();
+    if (otherBox && otherBox.checked) { systems = systems.filter(function(x){ return x !== 'другое'; }); if (otherTxt) systems.push(otherTxt); else systems.push('своя система'); }
+    var who = document.getElementById('who').value;
+    var parts = [];
+    if (org) parts.push('Название «' + org + '» встанет в политику, приказ и реестр.');
+    if (systems.length) {
+      if (systems.indexOf('ничего') >= 0) parts.push('Перечень систем: бумажные журналы и локальные файлы, без облачных сервисов.');
+      else parts.push('Перечень информационных систем: ' + systems.join(', ') + '. Эти системы появятся в реестре.');
+    }
+    if (who) parts.push('Ответственный: ' + who + ' — попадёт в приказ и политику.');
+    box.innerHTML = parts.length ? '<b>Что изменится в документах:</b> ' + parts.join(' ') : '';
+    box.classList.toggle('show', parts.length > 0);
+  }
+  document.getElementById('org').addEventListener('input', updateChanges);
+  document.getElementById('who').addEventListener('change', updateChanges);
+  document.querySelectorAll('#systems .chip input').forEach(function(cb){ cb.addEventListener('change', updateChanges); });
+
+  var otherCb = document.querySelector('#systems input[value="другое"]');
+  if (otherCb) otherCb.addEventListener('change', function(){
+    var inp = document.getElementById('sysOther');
+    inp.style.display = otherCb.checked ? 'block' : 'none';
+    updateChanges();
+  });
+  var sysOtherEl = document.getElementById('sysOther');
+  if (sysOtherEl) sysOtherEl.addEventListener('input', updateChanges);
+
+
+    document.getElementById('org').addEventListener('input', render);
+  updateChanges();
+
+  document.querySelectorAll('#systems .chip input').forEach(function(cb){
+    cb.addEventListener('change', function(){
+      var lab = cb.closest('.chip');
+      if (cb.checked && cb.value === 'ничего') {
+        document.querySelectorAll('#systems .chip input').forEach(function(o){ if (o !== cb) { o.checked = false; o.closest('.chip').classList.remove('on'); }});
+      } else if (cb.checked) {
+        var none = document.querySelector('#systems input[value="ничего"]');
+        if (none) { none.checked = false; none.closest('.chip').classList.remove('on'); }
+      }
+      lab.classList.toggle('on', cb.checked);
+      var none = document.querySelector('#systems input[value="ничего"]');
+      if (none) none.closest('.chip').classList.toggle('on', none.checked);
+    });
+  });
+
+  document.getElementById('send').addEventListener('click', function(){
+    var cur = currentDocs();
+    var sum = 300 + cur.extra.reduce(function(s,d){return s + d.p}, 0);
+    var done = document.getElementById('done');
+    var org = (document.getElementById('org').value || '').trim();
+    var contact = (document.getElementById('contact').value || '').trim();
+    var email = (document.getElementById('email').value || '').trim();
+    var agree = document.getElementById('agree').checked;
+    if (!agree) { done.innerHTML = 'Нужно согласие с политикой обработки данных — без него не принимаем заявку.'; done.classList.add('show'); return; }
+    if (!contact && !email) { done.innerHTML = 'Оставьте Telegram, телефон или e-mail — куда прислать образец.'; done.classList.add('show'); return; }
+    var list = cur.all.map(function(d){ return d.n; }).join('; ');
+    var body = 'Компания: ' + (org || '—') + '\nДокументов: ' + cur.all.length + '\nСумма: ' + sum + ' BYN\nКонтакт: ' + (contact || email) + '\nСостав: ' + list;
+    window.location.href = 'mailto:synaps.by@gmail.com?subject=' + encodeURIComponent('Заявка: образец политики') + '&body=' + encodeURIComponent(body);
+    done.innerHTML = '<b>Открываем письмо.</b> Если почтовая программа не открылась — напишите на synaps.by@gmail.com или в Telegram.';
+    done.classList.add('show');
+  });
+
+
+  document.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('.sample-link') : null;
+    if (a) { e.preventDefault(); var m = document.getElementById('sampleModal'); if (m) m.classList.remove('hidden'); return; }
+    if (e.target && (e.target.id === 'modalClose' || e.target.id === 'sampleModal')) {
+      var mm = document.getElementById('sampleModal'); if (mm) mm.classList.add('hidden');
+    }
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') { var mm = document.getElementById('sampleModal'); if (mm) mm.classList.add('hidden'); }
+  });
+
+
+  var moreBtn = document.getElementById('moreTiles');
+  if (moreBtn) {
+    var moreQty = document.querySelectorAll('#tiles .tile-more').length;
+    var mc = document.getElementById('moreCount');
+    if (mc) mc.textContent = '— ' + moreQty;
+    moreBtn.addEventListener('click', function(){
+      document.querySelectorAll('#tiles .tile-more').forEach(function(x){ x.classList.remove('hidden'); });
+      moreBtn.classList.add('hidden');
+    });
+  }
+
+
+  document.querySelectorAll('.who-btn').forEach(function(b){ b.addEventListener('click', function(){
+    document.querySelectorAll('.who-btn').forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on'); form = b.dataset.form;
+    var note = document.getElementById('formNote');
+    if (form === 'ooo') { note.classList.remove('show'); note.innerHTML = ''; }
+    else if (form === 'ip') { note.innerHTML = 'Для ИП: без приказа о назначении ответственного, перечня систем, должностной инструкции и внутреннего контроля — ИП отвечает сам. Набор — 10 документов.'; note.classList.add('show'); }
+    else { note.innerHTML = 'Для самозанятого: если данные нужны для работы (клиенты, заказы) — вы оператор, набор тот же, что у ИП. Для личных нужд закон не применяется.'; note.classList.add('show'); }
+    render();
+  });});
+
+  render();
+})();
+
+</script>
 </body>
 </html>

@@ -570,7 +570,9 @@
         var li = document.createElement('li'); li.className = 'base';
         var d = docDesc[n] || '';
         var isPolicy = (n === 'Политика обработки персональных данных');
-        li.innerHTML = '<span>' + n + (isPolicy ? ' <a href="#" class="sample-link">образец</a>' : '') + '</span>' + (d ? '<span class="q" data-tip="' + d.replace(/"/g, '&quot;') + '">?</span>' : '');
+        var label = (form !== 'ooo' && n === 'Протокол проверки знаний') ? 'Лист самопроверки знаний' : n;
+        if (label !== n) d = 'Сам изучил требования, прошёл тест, подписал лист — без отдельного экзаменатора.';
+        li.innerHTML = '<span>' + label + (isPolicy ? ' <a href="#" class="sample-link">образец</a>' : '') + '</span>' + (d ? '<span class="q" data-tip="' + d.replace(/"/g, '&quot;') + '">?</span>' : '');
         ul.appendChild(li);
       });
       det.appendChild(ul); docsBox.appendChild(det);

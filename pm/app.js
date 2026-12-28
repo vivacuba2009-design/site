@@ -1,4 +1,4 @@
-﻿/* Синапс · «Проектный контур» — демо-логика. Только статика и клиентские расчёты. */
+/* Синапс · «Проектный контур» — демо-логика. Только статика и клиентские расчёты. */
 (function () {
   'use strict';
 
@@ -274,7 +274,11 @@
     closeMenu();
     if (anchor) {
       var el = document.getElementById(anchor);
-      if (el) { requestAnimationFrame(function () { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); return; }
+      if (el) {
+        Array.prototype.forEach.call(el.querySelectorAll('.reveal'), function (r) { r.classList.add('in'); });
+        requestAnimationFrame(function () { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+        return;
+      }
     }
     window.scrollTo(0, 0);
   }
@@ -962,9 +966,54 @@
     }
   });
 
+  /* ---------- появление секций обложки и слоган ---------- */
+  function initLanding() {
+    var els = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
+        });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.1 });
+      Array.prototype.forEach.call(els, function (el) { io.observe(el); });
+    } else {
+      Array.prototype.forEach.call(els, function (el) { el.classList.add('in'); });
+    }
+    var tag = document.getElementById('tagline');
+    if (!tag) return;
+    var text = tag.getAttribute('data-text') || tag.textContent || '';
+    tag.textContent = '';
+    var words = text.split(' ');
+    var spans = words.map(function (word, i) {
+      var s = document.createElement('span');
+      s.className = 'w';
+      s.textContent = word;
+      tag.appendChild(s);
+      if (i < words.length - 1) tag.appendChild(document.createTextNode(' '));
+      return s;
+    });
+    if ('IntersectionObserver' in window) {
+      var tio = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          spans.forEach(function (s, i) { setTimeout(function () { s.classList.add('on'); }, i * 70); });
+          tio.disconnect();
+        });
+      }, { threshold: 0.35 });
+      tio.observe(tag);
+    } else {
+      spans.forEach(function (s) { s.classList.add('on'); });
+    }
+  }
+
   /* ---------- старт ---------- */
-  loadSaved();
-  applyLandingRole();
-  syncRoleButtons();
-  handleRoute();
+  function init() {
+    loadSaved();
+    applyLandingRole();
+    syncRoleButtons();
+    initLanding();
+    handleRoute();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();

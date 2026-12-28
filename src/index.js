@@ -17,6 +17,7 @@ export default {
       const tail = url.pathname.replace(/^\/sales\/?/, '');
       return Response.redirect('https://rop.synaps.bond/' + tail + url.search, 301);
     }
+    if (url.pathname === '/check' || url.pathname === '/check/') return Response.redirect('https://synaps.bond/personal-data', 301);
     if (url.pathname === '/api/chat') return handleChat(request, env, url);
     if (url.pathname.indexOf('/api/telegram') === 0) return handleTelegram(request, env, url);
     return env.ASSETS.fetch(request);

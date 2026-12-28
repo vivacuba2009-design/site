@@ -147,6 +147,14 @@
 .pdv .panel .scope-row{grid-template-columns:1fr;gap:8px}
 .pdv .panel .scope{padding:12px 14px;margin-top:14px}
 .pdv .panel .scope .f{margin:8px 0 4px}
+.pdv .systemblock{padding:8px 0 4px}
+.pdv .sysgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:900px) {.pdv .sysgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px) {.pdv .sysgrid{grid-template-columns:1fr}}
+.pdv .syscard{background:var(--surface);border:1px solid var(--hair);border-radius:var(--radius);padding:16px}
+.pdv .syscard .sysnum{font-family:var(--display);font-size:26px;color:var(--accent);line-height:1}
+.pdv .syscard h3{font-family:var(--body);font-size:17px;font-weight:600;margin:6px 0 4px}
+.pdv .syscard p{margin:0;color:var(--muted);font-size:14px}
 </style>
 </head>
 <body>
@@ -158,10 +166,10 @@
     </button>
     <div class="nav-links" id="nav-links">
       <details class="nav-drop">
-        <summary class="nav-trigger">Продажи и проекты</summary>
+        <summary class="nav-trigger">Боты</summary>
         <div class="nav-menu">
-          <a href="https://rop.synaps.bond/"><b>ИИ-отдел продаж — демо</b><span>Разбор звонков, рейтинг, отчёт</span></a>
-          <a href="https://pm.synaps.bond/"><b>Проектный контур — демо</b><span>Проекты, сроки и деньги в одном контуре</span></a>
+          <a href="/tours"><b>Турбот</b><span>Заявки ночью и типовые вопросы</span></a>
+          <a href="/visas"><b>Визбот</b><span>Сроки, сборы и документы</span></a>
         </div>
       </details>
       <details class="nav-drop is-current">
@@ -172,10 +180,9 @@
         </div>
       </details>
       <details class="nav-drop">
-        <summary class="nav-trigger">Боты</summary>
+        <summary class="nav-trigger">РОП</summary>
         <div class="nav-menu">
-          <a href="/tours"><b>Турбот</b><span>Заявки ночью и типовые вопросы</span></a>
-          <a href="/visas"><b>Визбот</b><span>Сроки, сборы и документы</span></a>
+          <a href="https://rop.synaps.bond/"><b>ИИ-отдел продаж — демо</b><span>Разбор звонков, рейтинг, отчёт</span></a>
         </div>
       </details>
       <a class="link" href="/prices">Цены</a>
@@ -191,8 +198,8 @@
 <div class="wrap">
   <header>
     <div class="brand"><b>ПД Кабинет</b></div>
-    <h1>Отметьте, что у вас есть</h1>
-    <p class="lede">Персональные данные есть у всех, кто работает с людьми. Отметьте, что у вас есть, — сразу увидите свой набор документов и цену. Без анкет и юридических слов.</p>
+    <h1>Система работы с персональными данными — под вашу компанию</h1>
+    <p class="lede">Не папка документов в шкафу, а порядок, который работает: кто отвечает, какие данные и зачем собираем, сколько храним, что делать при запросе и при утечке. Отметьте, что у вас есть, — увидите свою систему и цену.</p>
 
     
     <div class="who" id="whoBlock">
@@ -223,6 +230,30 @@
         <div class="step"><div class="n">2</div><div><h3>Документы</h3><p>Собираем комплект под вашу компанию. Утверждаете вы.</p></div></div>
         <div class="step"><div class="n">3</div><div><h3>Кабинет</h3><p>Сроки, напоминания, проверка знаний, выгрузка для проверки.</p></div></div>
       </div>
+
+      <div class="scope">
+      <div class="scope-row">
+<label class="f" for="sector">Ваша сфера</label>
+<select id="sector">
+  <option value="">— выберите —</option>
+  <option value="other" selected>Другое (не из перечня)</option>
+  <option value="194">Банки, НКФО, страхование, связь</option>
+  <option value="194">Регистрация недвижимости, нотариат, риелторы</option>
+  <option value="194">Здравоохранение, гостиницы, туризм</option>
+  <option value="194">Трудоустройство, биометрия/генетика</option>
+  <option value="194">Местные исполкомы</option>
+</select>
+<label class="f" for="subjects">Сколько человек у вас в данных</label>
+<select id="subjects">
+  <option value="">— выберите —</option>
+  <option value="lt1">меньше 1 000</option>
+  <option value="1to10">1 000 – 10 000</option>
+  <option value="gt10">больше 10 000</option>
+          <option value="unknown">не знаю</option>
+</select>
+<div class="done" id="trainFlag"></div>
+      </div>
+    </div>
     </section>
 
     <aside class="panel" aria-live="polite">
@@ -261,30 +292,6 @@
         
       </div>
 
-      <div class="scope">
-      <div class="scope-row">
-<label class="f" for="sector">Ваша сфера</label>
-<select id="sector">
-  <option value="">— выберите —</option>
-  <option value="other" selected>Другое (не из перечня)</option>
-  <option value="194">Банки, НКФО, страхование, связь</option>
-  <option value="194">Регистрация недвижимости, нотариат, риелторы</option>
-  <option value="194">Здравоохранение, гостиницы, туризм</option>
-  <option value="194">Трудоустройство, биометрия/генетика</option>
-  <option value="194">Местные исполкомы</option>
-</select>
-<label class="f" for="subjects">Сколько человек у вас в данных</label>
-<select id="subjects">
-  <option value="">— выберите —</option>
-  <option value="lt1">меньше 1 000</option>
-  <option value="1to10">1 000 – 10 000</option>
-  <option value="gt10">больше 10 000</option>
-          <option value="unknown">не знаю</option>
-</select>
-<div class="done" id="trainFlag"></div>
-      </div>
-    </div>
-
       <div class="sect">
         <h3>Куда прислать образец политики</h3>
         <p class="notice" style="margin-top:0">Что получите: один PDF — политика обработки персональных данных под вашу компанию: ваше название в шапке, сроки по перечню № 71. Целиком, чтобы можно было показать юристу. Без оплаты и обязательств.</p>
@@ -300,6 +307,18 @@
       </div>
     </aside>
   </div>
+
+
+  <section class="systemblock">
+    <h2>Из чего состоит система</h2>
+    <div class="sysgrid">
+      <div class="syscard"><div class="sysnum">1</div><h3>Документы</h3><p>Политика, приказ, реестр, порядок доступа, согласия — под ваши процессы.</p></div>
+      <div class="syscard"><div class="sysnum">2</div><h3>Роли и порядок</h3><p>Ответственный, кто имеет доступ, что делать при запросе человека и при утечке.</p></div>
+      <div class="syscard"><div class="sysnum">3</div><h3>Люди</h3><p>Обучение, тесты, протокол, ознакомление — раз в пять лет, без аврала.</p></div>
+      <div class="syscard"><div class="sysnum">4</div><h3>Контроль</h3><p>Сроки хранения, напоминания, выгрузка для проверки — одной папкой.</p></div>
+    </div>
+    <p class="hint">Что это экономит: не помните сроки — напомним; не пишете с нуля — получаете готовое под свою компанию; пришла проверка — всё лежит одним комплектом.</p>
+  </section>
 
   <section class="intro">
     <h2>Коротко о главном</h2>

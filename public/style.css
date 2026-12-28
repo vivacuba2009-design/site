@@ -396,8 +396,8 @@ footer .contacts a[href^="tel:"] { white-space: nowrap; }
 /* ---------- главная 21.12.2026: направления, уровни, футер ---------- */
 .directions-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
 @media (max-width: 1000px) { .directions-grid { grid-template-columns: minmax(0, 1fr); } }
-.direction-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: auto; }
-.demo-teaser .direction-actions .btn { margin-top: 0; padding: 10px 14px; }
+.direction-actions { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin-top: auto; }
+.demo-teaser .direction-actions .btn { margin-top: 0; padding: 10px 14px; width: 100%; justify-content: center; text-align: center; }
 .also-line { margin-top: var(--space-6); max-width: 880px; font-size: var(--text-ui); line-height: 1.55; color: var(--muted); }
 .also-line a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--hair-strong); text-underline-offset: 3px; }
 .also-line a:hover { color: var(--accent-dark); text-decoration-color: var(--accent); }
@@ -428,3 +428,9 @@ footer .contacts a[href^="tel:"] { white-space: nowrap; }
   .numbers { grid-template-columns: 1fr; gap: var(--space-4); }
   .number p { max-width: none; }
 }
+
+/* ---------- карточки направлений: строки на одной высоте ---------- */
+.direction .eyebrow { min-height: calc(1.55em * 2); }
+.direction h3 { min-height: calc(1.3em * 2); }
+.direction > p:not(.eyebrow) { min-height: calc(var(--text-ui) * 1.5 * 4); }
+.direction ul { min-height: calc(var(--text-ui) * 1.5 * 6 + var(--space-2) * 2); align-content: start; }
